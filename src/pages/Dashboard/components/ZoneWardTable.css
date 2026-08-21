@@ -1,0 +1,39 @@
+.zone-ward-table__scroll {
+  overflow-x: auto;
+}
+
+.zone-ward-table table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 30rem;
+}
+
+.zone-ward-table th {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  background: var(--color-icon-bg-green);
+  color: var(--color-text-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.zone-ward-table th:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.zone-ward-table th:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.zone-ward-table td {
+  padding: 0.85rem 1rem;
+  font-size: 0.88rem;
+  color: var(--color-text-body);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.zone-ward-table__total-row td {
+  border-bottom: none;
+  font-weight: 800;
+  color: var(--color-text-heading);
+}

@@ -1,0 +1,78 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--color-text-body);
+  background: var(--color-sky-bottom);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
+}
+
+/* ---------- Shared page-level text ---------- */
+
+.page-subtitle {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.page-caption {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Display typography ---------- */
+/* Poppins for headings/brand text (matching the design prototype), applied
+   broadly via the BEM __title/__heading element-name convention used across
+   this codebase's CSS, plus a short list of headings that don't follow it. */
+.font-display,
+[class$='__title'],
+[class$='__heading'],
+.hero__org-name,
+.hero__title-bwg,
+.hero__title-full,
+.login-card__heading,
+.sidebar__brand-full,
+.dashboard-header__title,
+.stat-card__value {
+  font-family: var(--font-display);
+  font-weight: 700;
+}

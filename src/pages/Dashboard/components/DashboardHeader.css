@@ -1,0 +1,221 @@
+.dashboard-header {
+  position: relative;
+  z-index: 55;
+  height: var(--header-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.5rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dashboard-header__left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.dashboard-header__menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text-heading);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.dashboard-header__menu-btn svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.dashboard-header__menu-btn:hover {
+  background: var(--color-page-bg);
+}
+
+.dashboard-header__title-group {
+  min-width: 0;
+}
+
+.dashboard-header__title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--color-green);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dashboard-header__breadcrumb {
+  margin: 0.1rem 0 0;
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dashboard-header__right {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-shrink: 0;
+}
+
+.dashboard-header__bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.dashboard-header__bell svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.dashboard-header__bell:hover {
+  background: var(--color-page-bg);
+  color: var(--color-text-heading);
+}
+
+.dashboard-header__bell-dot {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.55rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-saffron);
+}
+
+.dashboard-header__profile {
+  position: relative;
+}
+
+.dashboard-header__profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.dashboard-header__profile-btn:hover {
+  background: var(--color-page-bg);
+}
+
+.dashboard-header__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: var(--color-green);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.dashboard-header__profile-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.25;
+}
+
+.dashboard-header__profile-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-text-heading);
+}
+
+.dashboard-header__profile-role {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.dashboard-header__chevron {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.dashboard-header__menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 10rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 0.4rem;
+  z-index: 30;
+}
+
+.dashboard-header__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--color-text-body);
+  cursor: pointer;
+  text-align: left;
+}
+
+.dashboard-header__menu-item:hover {
+  background: var(--color-page-bg);
+}
+
+.dashboard-header__menu-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+@media (max-width: 639px) {
+  .dashboard-header {
+    padding: 0 0.85rem;
+  }
+
+  .dashboard-header__profile-text {
+    display: none;
+  }
+
+  .dashboard-header__chevron {
+    display: none;
+  }
+
+  .dashboard-header__right {
+    gap: 0.75rem;
+  }
+}

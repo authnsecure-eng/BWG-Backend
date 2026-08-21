@@ -1,0 +1,12 @@
+import { SpinnerIcon } from './Icons';
+import './PageLoader.css';
+
+function PageLoader() {
+  return (
+    <div className="page-loader" role="status" aria-label="Loading">
+      <SpinnerIcon className="page-loader__spinner" />
+    </div>
+  );
+}
+
+export default PageLoader;

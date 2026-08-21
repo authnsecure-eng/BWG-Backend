@@ -1,0 +1,68 @@
+.bar-chart {
+  display: flex;
+  gap: 0.75rem;
+  height: 15rem;
+}
+
+.bar-chart__axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.3rem 0 1.6rem;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.bar-chart__plot {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1.3rem 0 1.6rem;
+  background-image: linear-gradient(var(--color-border) 1px, transparent 1px);
+  background-size: 100% 20%;
+  background-position: top;
+  background-repeat: repeat-y;
+}
+
+.bar-chart__col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bar-chart__value {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-heading);
+}
+
+.bar-chart__track {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar-chart__bar {
+  width: 55%;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+}
+
+.bar-chart__label {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}

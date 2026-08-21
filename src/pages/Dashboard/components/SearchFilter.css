@@ -1,0 +1,128 @@
+.search-filter__heading {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-text-heading);
+}
+
+.search-filter__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.search-filter__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-green);
+}
+
+.search-filter__field--search {
+  flex: 2 1 16rem;
+}
+
+.search-filter__field select {
+  height: 2.75rem;
+  min-width: 9.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-heading);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.search-filter__field select:focus-visible {
+  outline: 2px solid var(--color-green);
+  outline-offset: 1px;
+}
+
+.search-filter__input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.search-filter__input-wrap:focus-within {
+  border-color: var(--color-green);
+  box-shadow: 0 0 0 3px var(--color-green-focus-ring);
+}
+
+.search-filter__input-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.search-filter__input-wrap input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--color-text-heading);
+}
+
+.search-filter__input-wrap input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+.search-filter__actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.search-filter__search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  border: none;
+  background: var(--color-green);
+  color: #ffffff;
+}
+
+.search-filter__search-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.search-filter__search-btn:hover {
+  background: var(--color-green-dark);
+}
+
+@media (max-width: 767px) {
+  .search-filter__row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-filter__field--search {
+    /* Reset the row layout's 16rem flex-basis: in a column flex container
+       flex-basis sizes height, not width, which forced a ~256px tall field. */
+    flex: 1 1 auto;
+  }
+
+  .search-filter__search-btn {
+    justify-content: center;
+  }
+}

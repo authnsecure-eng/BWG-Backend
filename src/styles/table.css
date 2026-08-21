@@ -1,0 +1,314 @@
+.data-table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 42rem;
+}
+
+.data-table th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  background: var(--color-page-bg);
+  color: var(--color-text-muted);
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.data-table th:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.data-table th:last-child {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.data-table td {
+  padding: 0.8rem 1rem;
+  font-size: 0.86rem;
+  color: var(--color-text-body);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover td {
+  background: #f8fafc;
+}
+
+.data-table__primary {
+  font-weight: 700;
+  color: var(--color-text-heading);
+}
+
+.data-table__muted {
+  color: var(--color-text-muted);
+}
+
+.data-table__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.data-table__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.data-table__icon-btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.data-table__icon-btn:hover {
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.data-table__icon-btn--danger:hover {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.data-table__icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.data-table__text-btn {
+  height: 2.1rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.data-table__text-btn:hover:not(:disabled) {
+  border-color: var(--color-green);
+  color: var(--color-green);
+}
+
+.data-table__text-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.data-table__link-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--color-green);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.data-table__link-btn:hover {
+  color: var(--color-green-dark);
+}
+
+.data-table__truncate {
+  display: inline-block;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.data-table__empty {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.data-table__cell-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.data-table__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--color-icon-bg-green);
+  color: var(--color-success);
+  font-weight: 700;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.data-table__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Shared toolbar (search + filters + primary action) ---------- */
+
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.toolbar__search {
+  flex: 2 1 16rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.toolbar__search:focus-within {
+  border-color: var(--color-green);
+  box-shadow: 0 0 0 3px var(--color-green-focus-ring);
+}
+
+.toolbar__search svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.toolbar__search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--color-text-heading);
+}
+
+.toolbar__search input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+.toolbar__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-green);
+}
+
+.toolbar__field select {
+  height: 2.75rem;
+  min-width: 9.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-heading);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.toolbar__actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.toolbar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  border: none;
+}
+
+.toolbar__btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.toolbar__btn--primary {
+  background: var(--color-green);
+  color: #ffffff;
+}
+
+.toolbar__btn--primary:hover {
+  background: var(--color-green-dark);
+}
+
+.toolbar__btn--outline {
+  background: var(--color-surface);
+  color: var(--color-green);
+  border: 1px solid var(--color-green);
+}
+
+.toolbar__btn--outline:hover {
+  background: var(--color-icon-bg-green);
+}
+
+@media (max-width: 767px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar__search {
+    /* Reset the row layout's 16rem flex-basis: in a column flex container
+       flex-basis sizes height, not width, which forced a ~256px tall field. */
+    flex: 1 1 auto;
+  }
+
+  .toolbar__actions {
+    margin-left: 0;
+  }
+
+  .toolbar__btn {
+    justify-content: center;
+  }
+}

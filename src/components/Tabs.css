@@ -1,0 +1,56 @@
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  /* Scroll-shadow technique: two background-attachment:local gradients that
+     scroll with the content (so they vanish at each scroll extreme) plus two
+     fixed shadow gradients, giving a "more tabs this way" hint with no JS. */
+  background-image:
+    linear-gradient(to right, var(--color-page-bg) 50%, transparent),
+    linear-gradient(to left, var(--color-page-bg) 50%, transparent),
+    linear-gradient(to right, rgba(15, 35, 70, 0.12), transparent),
+    linear-gradient(to left, rgba(15, 35, 70, 0.12), transparent);
+  background-repeat: no-repeat;
+  background-color: var(--color-page-bg);
+  background-size: 1.5rem 100%, 1.5rem 100%, 0.6rem 100%, 0.6rem 100%;
+  background-position: left, right, left, right;
+  background-attachment: local, local, scroll, scroll;
+}
+
+.tabs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tabs__icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+}
+
+.tabs__item:hover {
+  color: var(--color-text-heading);
+}
+
+.tabs__item--active {
+  background: var(--color-surface);
+  color: var(--color-green);
+  box-shadow: 0 1px 4px rgba(15, 35, 70, 0.12);
+}
