@@ -9,6 +9,11 @@
   --color-error: #c62828;
   --color-error-focus-ring: rgba(198, 40, 40, 0.18);
 
+  --color-teal: #0f7d6e;
+  --color-teal-dark: #0c6355;
+  --color-teal-light: #eef1f4;
+  --color-teal-focus-ring: rgba(15, 125, 110, 0.25);
+
   --color-text-heading: #1c2733;
   --color-text-body: #3c4657;
   --color-text-muted: #64748b;
@@ -26,6 +31,7 @@
   --color-icon-bg-green: #e8f5ee;
   --color-icon-bg-orange: #fffbeb;
   --color-icon-bg-red: #fbdede;
+  --color-icon-bg-teal: #e5f3f1;
   --color-success: #0f5c37;
   --color-warning-text: #d97706;
 

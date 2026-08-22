@@ -3,11 +3,14 @@ import AdminLayout from '../../layouts/AdminLayout';
 import Modal from '../../components/Modal';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import Pagination from '../../components/Pagination';
+import PageHeaderRow from '../../components/PageHeaderRow';
+import FilterSelect from '../../components/FilterSelect';
+import FilterSearchClear from '../../components/FilterSearchClear';
 import Button from '../../components/Button';
 import { TableLoading, TableEmpty } from '../../components/TableStatus';
 import FormInput from '../../components/FormInput';
 import StatusBadge from '../../components/StatusBadge';
-import { SearchIcon, PlusIcon, EditIcon, TrashIcon, EyeIcon, DownloadIcon } from '../../components/Icons';
+import { EditIcon, TrashIcon, EyeIcon, DownloadIcon } from '../../components/Icons';
 import { ApiError } from '../../services/apiClient';
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -202,6 +205,8 @@ function SimpleMasterPage({ title, entityLabel, nameLabel = 'Name', service, par
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [draftSearch, setDraftSearch] = useState('');
+  const [draftStatusFilter, setDraftStatusFilter] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
@@ -251,6 +256,20 @@ function SimpleMasterPage({ title, entityLabel, nameLabel = 'Name', service, par
   useEffect(() => {
     setPage(0);
   }, [search, statusFilter, pageSize]);
+
+  const nameOptions = useMemo(() => [...new Set(codedItems.map((item) => item.name))].sort(), [codedItems]);
+
+  function handleFilterSearch() {
+    setSearch(draftSearch);
+    setStatusFilter(draftStatusFilter);
+  }
+
+  function handleFilterClear() {
+    setDraftSearch('');
+    setDraftStatusFilter('');
+    setSearch('');
+    setStatusFilter('');
+  }
 
   async function handleDelete(item) {
     setIsActing(true);
@@ -333,38 +352,39 @@ function SimpleMasterPage({ title, entityLabel, nameLabel = 'Name', service, par
         </p>
       )}
 
+      <PageHeaderRow
+        title={title}
+        count={filtered.length}
+        addLabel={`Add ${entityLabel}`}
+        onAdd={() => setEditing({})}
+        addDisabled={Boolean(parent) && parentOptions.length === 0}
+      />
+
       <div className="panel">
-        <div className="toolbar">
-          <div className="toolbar__search">
-            <SearchIcon />
-            <input
-              type="search"
-              placeholder={`Search ${entityLabel.toLowerCase()}...`}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
-          <div className="toolbar__field">
-            <label htmlFor="status-filter">Status</label>
-            <select id="status-filter" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-              <option value="">All Status</option>
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
-            </select>
-          </div>
-          <div className="toolbar__actions">
-            <button type="button" className="toolbar__btn toolbar__btn--outline" onClick={handleExport}>
-              <DownloadIcon /> Export
-            </button>
-            <button
-              type="button"
-              className="toolbar__btn toolbar__btn--primary"
-              onClick={() => setEditing({})}
-              disabled={Boolean(parent) && parentOptions.length === 0}
-            >
-              <PlusIcon /> Add {entityLabel}
-            </button>
-          </div>
+        <div className="filter-panel">
+          <FilterSelect
+            id="name-filter"
+            label={nameLabel}
+            value={draftSearch}
+            onChange={setDraftSearch}
+            options={nameOptions}
+            placeholder={`All ${nameLabel}s`}
+          />
+          <FilterSelect
+            id="status-filter"
+            label="Status"
+            value={draftStatusFilter}
+            onChange={setDraftStatusFilter}
+            options={[
+              { value: 'ACTIVE', label: 'Active' },
+              { value: 'INACTIVE', label: 'Inactive' },
+            ]}
+            placeholder="All Status"
+          />
+          <FilterSearchClear onSearch={handleFilterSearch} onClear={handleFilterClear} />
+          <button type="button" className="toolbar__btn toolbar__btn--outline" onClick={handleExport}>
+            <DownloadIcon /> Export
+          </button>
         </div>
 
         {isLoading ? (

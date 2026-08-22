@@ -4,6 +4,9 @@ import Modal from '../../components/Modal';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import Button from '../../components/Button';
 import Pagination from '../../components/Pagination';
+import PageHeaderRow from '../../components/PageHeaderRow';
+import FilterSelect from '../../components/FilterSelect';
+import FilterSearchClear from '../../components/FilterSearchClear';
 import { TableLoading, TableEmpty } from '../../components/TableStatus';
 import { PlusIcon, EditIcon, TrashIcon } from '../../components/Icons';
 import { ApiError } from '../../services/apiClient';
@@ -131,6 +134,8 @@ function ElectoralWardMasterPage() {
 
   const [filterWardId, setFilterWardId] = useState('');
   const [filterEwId, setFilterEwId] = useState('');
+  const [draftFilterWardId, setDraftFilterWardId] = useState('');
+  const [draftFilterEwId, setDraftFilterEwId] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
@@ -159,7 +164,9 @@ function ElectoralWardMasterPage() {
 
   const wardNameById = useMemo(() => new Map(wards.map((w) => [w.id, w.name])), [wards]);
 
-  const filterEwOptions = filterWardId ? electoralWards.filter((e) => String(e.parentId) === String(filterWardId)) : electoralWards;
+  const draftFilterEwOptions = draftFilterWardId
+    ? electoralWards.filter((e) => String(e.parentId) === String(draftFilterWardId))
+    : electoralWards;
 
   const rows = electoralWards.filter((e) => {
     if (filterWardId && String(e.parentId) !== String(filterWardId)) return false;
@@ -172,6 +179,18 @@ function ElectoralWardMasterPage() {
   useEffect(() => {
     setPage(0);
   }, [filterWardId, filterEwId, pageSize]);
+
+  function handleFilterSearch() {
+    setFilterWardId(draftFilterWardId);
+    setFilterEwId(draftFilterEwId);
+  }
+
+  function handleFilterClear() {
+    setDraftFilterWardId('');
+    setDraftFilterEwId('');
+    setFilterWardId('');
+    setFilterEwId('');
+  }
 
   async function handleAdd(event) {
     event.preventDefault();
@@ -208,9 +227,7 @@ function ElectoralWardMasterPage() {
 
   return (
     <AdminLayout title="Electoral Ward Master">
-      <p className="page-subtitle">
-        Manage electoral wards under each administrative ward.
-      </p>
+      <PageHeaderRow title="Electoral Ward Master" count={rows.length} />
 
       <div className="panel" style={{ marginBottom: '1.25rem' }}>
         <form onSubmit={handleAdd} className="toolbar" style={{ marginBottom: 0 }}>
@@ -270,32 +287,27 @@ function ElectoralWardMasterPage() {
       )}
 
       <div className="panel">
-        <div className="toolbar">
-          <div className="toolbar__field">
-            <label htmlFor="ew-filter-ward">Administrative Ward</label>
-            <select
-              id="ew-filter-ward"
-              value={filterWardId}
-              onChange={(event) => {
-                setFilterWardId(event.target.value);
-                setFilterEwId('');
-              }}
-            >
-              <option value="">-- All Administrative Wards --</option>
-              {wards.map((w) => (
-                <option key={w.id} value={w.id}>{w.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="toolbar__field">
-            <label htmlFor="ew-filter-ew">Electoral Ward</label>
-            <select id="ew-filter-ew" value={filterEwId} onChange={(event) => setFilterEwId(event.target.value)}>
-              <option value="">-- All Electoral Wards --</option>
-              {filterEwOptions.map((e) => (
-                <option key={e.id} value={e.id}>{e.name}</option>
-              ))}
-            </select>
-          </div>
+        <div className="filter-panel">
+          <FilterSelect
+            id="ew-filter-ward"
+            label="Administrative Ward"
+            value={draftFilterWardId}
+            onChange={(value) => {
+              setDraftFilterWardId(value);
+              setDraftFilterEwId('');
+            }}
+            options={wards.map((w) => ({ value: w.id, label: w.name }))}
+            placeholder="-- All Administrative Wards --"
+          />
+          <FilterSelect
+            id="ew-filter-ew"
+            label="Electoral Ward"
+            value={draftFilterEwId}
+            onChange={setDraftFilterEwId}
+            options={draftFilterEwOptions.map((e) => ({ value: e.id, label: e.name }))}
+            placeholder="-- All Electoral Wards --"
+          />
+          <FilterSearchClear onSearch={handleFilterSearch} onClear={handleFilterClear} />
         </div>
 
         {isLoading ? (

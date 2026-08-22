@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AdminLayout from '../../layouts/AdminLayout';
 import Pagination from '../../components/Pagination';
-import { SearchIcon, DownloadIcon } from '../../components/Icons';
+import PageHeaderRow from '../../components/PageHeaderRow';
+import FilterSearchClear from '../../components/FilterSearchClear';
+import { DownloadIcon } from '../../components/Icons';
 import { TableLoading, TableEmpty } from '../../components/TableStatus';
 import { ApiError } from '../../services/apiClient';
 import { roleMasterService } from '../../services/masterService';
@@ -35,6 +37,7 @@ function RoleMasterPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [draftSearch, setDraftSearch] = useState('');
   const [page, setPage] = useState(0);
 
   const load = useCallback(async () => {
@@ -67,6 +70,15 @@ function RoleMasterPage() {
     setPage(0);
   }, [search]);
 
+  function handleFilterSearch() {
+    setSearch(draftSearch);
+  }
+
+  function handleFilterClear() {
+    setDraftSearch('');
+    setSearch('');
+  }
+
   function handleExport() {
     downloadCsv(
       'role-master-export.csv',
@@ -77,23 +89,24 @@ function RoleMasterPage() {
 
   return (
     <AdminLayout title="Role Master">
-      <p className="page-subtitle">Manage system roles and access levels.</p>
+      <PageHeaderRow title="Role Master" count={filtered.length} />
 
-      <div className="toolbar">
-        <div className="toolbar__search">
-          <SearchIcon />
+      <div className="filter-panel">
+        <div className="filter-panel__field">
+          <label htmlFor="role-search">Role Name</label>
           <input
+            id="role-search"
             type="search"
-            placeholder="Search role master..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            className="filter-panel__text-input"
+            placeholder="Search by role name"
+            value={draftSearch}
+            onChange={(event) => setDraftSearch(event.target.value)}
           />
         </div>
-        <div className="toolbar__actions">
-          <button type="button" className="toolbar__btn toolbar__btn--outline" onClick={handleExport}>
-            <DownloadIcon /> Export
-          </button>
-        </div>
+        <FilterSearchClear onSearch={handleFilterSearch} onClear={handleFilterClear} />
+        <button type="button" className="toolbar__btn toolbar__btn--outline" onClick={handleExport}>
+          <DownloadIcon /> Export
+        </button>
       </div>
 
       {error && (

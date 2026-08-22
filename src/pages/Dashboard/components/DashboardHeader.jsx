@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../../services/authService';
-import { MenuIcon, ChevronDownIcon, LogoutIcon, BellIcon } from '../../../components/Icons';
+import { MenuIcon, LogoutIcon } from '../../../components/Icons';
+import pcmcLogo from '../../../assets/pcmc-logo.webp';
 import './DashboardHeader.css';
 
-function DashboardHeader({ title, breadcrumb, user, onToggleSidebar, isSidebarOpen }) {
+function DashboardHeader({ user, onToggleSidebar, isSidebarOpen }) {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -47,18 +48,15 @@ function DashboardHeader({ title, breadcrumb, user, onToggleSidebar, isSidebarOp
         >
           <MenuIcon />
         </button>
-        <div className="dashboard-header__title-group">
-          <h1 className="dashboard-header__title">{title}</h1>
-          {breadcrumb && <p className="dashboard-header__breadcrumb">{breadcrumb}</p>}
-        </div>
+        <img className="dashboard-header__logo" src={pcmcLogo} alt="PCMC emblem" />
+      </div>
+
+      <div className="dashboard-header__brand">
+        <p className="dashboard-header__brand-bwg">BWG</p>
+        <p className="dashboard-header__brand-full">BULK WASTE GENERATOR SYSTEM</p>
       </div>
 
       <div className="dashboard-header__right">
-        <button type="button" className="dashboard-header__bell" aria-label="Notifications">
-          <BellIcon />
-          <span className="dashboard-header__bell-dot" aria-hidden="true" />
-        </button>
-
         <div className="dashboard-header__profile" ref={menuRef}>
           <button
             type="button"
@@ -66,15 +64,11 @@ function DashboardHeader({ title, breadcrumb, user, onToggleSidebar, isSidebarOp
             onClick={() => setIsMenuOpen((open) => !open)}
             aria-haspopup="menu"
             aria-expanded={isMenuOpen}
+            aria-label={`${user.name}, ${user.role}`}
           >
             <span className="dashboard-header__avatar" aria-hidden="true">
               {user.name?.charAt(0) ?? '?'}
             </span>
-            <span className="dashboard-header__profile-text">
-              <span className="dashboard-header__profile-name">{user.name}</span>
-              <span className="dashboard-header__profile-role">{user.role}</span>
-            </span>
-            <ChevronDownIcon className="dashboard-header__chevron" />
           </button>
 
           {isMenuOpen && (

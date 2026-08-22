@@ -4,6 +4,9 @@ import Modal from '../../components/Modal';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import Button from '../../components/Button';
 import Pagination from '../../components/Pagination';
+import PageHeaderRow from '../../components/PageHeaderRow';
+import FilterSelect from '../../components/FilterSelect';
+import FilterSearchClear from '../../components/FilterSearchClear';
 import { TableLoading, TableEmpty } from '../../components/TableStatus';
 import { EditIcon, PlusIcon, TrashIcon } from '../../components/Icons';
 import { ApiError } from '../../services/apiClient';
@@ -200,6 +203,7 @@ function BeatMasterPage() {
   const [isAdding, setIsAdding] = useState(false);
 
   const [filter, setFilter] = useState({ zoneId: '', wardId: '', ewId: '', beatId: '' });
+  const [draftFilter, setDraftFilter] = useState({ zoneId: '', wardId: '', ewId: '', beatId: '' });
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [editing, setEditing] = useState(null);
@@ -243,11 +247,15 @@ function BeatMasterPage() {
   const addWardOptions = addZoneId ? wards.filter((w) => String(w.parentId) === String(addZoneId)) : wards;
   const addEwOptions = addWardId ? electoralWards.filter((e) => String(e.parentId) === String(addWardId)) : electoralWards;
 
-  const filterWardOptions = filter.zoneId ? wards.filter((w) => String(w.parentId) === String(filter.zoneId)) : wards;
-  const filterEwOptions = filter.wardId
-    ? electoralWards.filter((e) => String(e.parentId) === String(filter.wardId))
+  const draftFilterWardOptions = draftFilter.zoneId
+    ? wards.filter((w) => String(w.parentId) === String(draftFilter.zoneId))
+    : wards;
+  const draftFilterEwOptions = draftFilter.wardId
+    ? electoralWards.filter((e) => String(e.parentId) === String(draftFilter.wardId))
     : electoralWards;
-  const filterBeatOptions = filter.ewId ? beats.filter((b) => String(b.parentId) === String(filter.ewId)) : beats;
+  const draftFilterBeatOptions = draftFilter.ewId
+    ? beats.filter((b) => String(b.parentId) === String(draftFilter.ewId))
+    : beats;
 
   const filteredBeats = beats.filter((beat) => {
     const wardId = wardIdOfEw(beat.parentId);
@@ -264,6 +272,16 @@ function BeatMasterPage() {
   useEffect(() => {
     setPage(0);
   }, [filter, pageSize]);
+
+  function handleFilterSearch() {
+    setFilter(draftFilter);
+  }
+
+  function handleFilterClear() {
+    const empty = { zoneId: '', wardId: '', ewId: '', beatId: '' };
+    setDraftFilter(empty);
+    setFilter(empty);
+  }
 
   async function handleAdd(event) {
     event.preventDefault();
@@ -304,9 +322,7 @@ function BeatMasterPage() {
 
   return (
     <AdminLayout title="Beat Master">
-      <p className="page-subtitle">
-        Manage collection beats under each zone / administrative ward / electoral ward.
-      </p>
+      <PageHeaderRow title="Beat Master" count={filteredBeats.length} />
 
       <div className="panel" style={{ marginBottom: '1.25rem' }}>
         <form onSubmit={handleAdd} className="toolbar" style={{ marginBottom: 0 }}>
@@ -398,47 +414,40 @@ function BeatMasterPage() {
       )}
 
       <div className="panel">
-        <div className="toolbar">
-          <div className="toolbar__field">
-            <label htmlFor="beat-filter-zone">Zone</label>
-            <select
-              id="beat-filter-zone"
-              value={filter.zoneId}
-              onChange={(event) => setFilter({ zoneId: event.target.value, wardId: '', ewId: '', beatId: '' })}
-            >
-              {ddlOptions(zones, '-- All Zones --')}
-            </select>
-          </div>
-          <div className="toolbar__field">
-            <label htmlFor="beat-filter-ward">Admin. Ward</label>
-            <select
-              id="beat-filter-ward"
-              value={filter.wardId}
-              onChange={(event) => setFilter((current) => ({ ...current, wardId: event.target.value, ewId: '', beatId: '' }))}
-            >
-              {ddlOptions(filterWardOptions, '-- All Wards --')}
-            </select>
-          </div>
-          <div className="toolbar__field">
-            <label htmlFor="beat-filter-ew">Electoral Ward</label>
-            <select
-              id="beat-filter-ew"
-              value={filter.ewId}
-              onChange={(event) => setFilter((current) => ({ ...current, ewId: event.target.value, beatId: '' }))}
-            >
-              {ddlOptions(filterEwOptions, '-- All Electoral Wards --')}
-            </select>
-          </div>
-          <div className="toolbar__field">
-            <label htmlFor="beat-filter-beat">Beat</label>
-            <select
-              id="beat-filter-beat"
-              value={filter.beatId}
-              onChange={(event) => setFilter((current) => ({ ...current, beatId: event.target.value }))}
-            >
-              {ddlOptions(filterBeatOptions, '-- All Beats --')}
-            </select>
-          </div>
+        <div className="filter-panel">
+          <FilterSelect
+            id="beat-filter-zone"
+            label="Zone"
+            value={draftFilter.zoneId}
+            onChange={(value) => setDraftFilter({ zoneId: value, wardId: '', ewId: '', beatId: '' })}
+            options={zones.map((z) => ({ value: z.id, label: z.name }))}
+            placeholder="-- All Zones --"
+          />
+          <FilterSelect
+            id="beat-filter-ward"
+            label="Admin. Ward"
+            value={draftFilter.wardId}
+            onChange={(value) => setDraftFilter((current) => ({ ...current, wardId: value, ewId: '', beatId: '' }))}
+            options={draftFilterWardOptions.map((w) => ({ value: w.id, label: w.name }))}
+            placeholder="-- All Wards --"
+          />
+          <FilterSelect
+            id="beat-filter-ew"
+            label="Electoral Ward"
+            value={draftFilter.ewId}
+            onChange={(value) => setDraftFilter((current) => ({ ...current, ewId: value, beatId: '' }))}
+            options={draftFilterEwOptions.map((e) => ({ value: e.id, label: e.name }))}
+            placeholder="-- All Electoral Wards --"
+          />
+          <FilterSelect
+            id="beat-filter-beat"
+            label="Beat"
+            value={draftFilter.beatId}
+            onChange={(value) => setDraftFilter((current) => ({ ...current, beatId: value }))}
+            options={draftFilterBeatOptions.map((b) => ({ value: b.id, label: b.name }))}
+            placeholder="-- All Beats --"
+          />
+          <FilterSearchClear onSearch={handleFilterSearch} onClear={handleFilterClear} />
         </div>
 
         {isLoading ? (

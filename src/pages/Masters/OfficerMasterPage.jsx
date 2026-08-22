@@ -3,11 +3,13 @@ import AdminLayout from '../../layouts/AdminLayout';
 import Modal from '../../components/Modal';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import Pagination from '../../components/Pagination';
+import PageHeaderRow from '../../components/PageHeaderRow';
+import FilterSearchClear from '../../components/FilterSearchClear';
 import { TableLoading, TableEmpty } from '../../components/TableStatus';
 import Button from '../../components/Button';
 import FormInput from '../../components/FormInput';
 import StatusBadge from '../../components/StatusBadge';
-import { SearchIcon, PlusIcon, EditIcon, TrashIcon, UserIcon, DownloadIcon } from '../../components/Icons';
+import { EditIcon, TrashIcon, UserIcon, DownloadIcon } from '../../components/Icons';
 import { ApiError } from '../../services/apiClient';
 import { MOBILE_REGEX, EMAIL_REGEX } from '../../utils/validators';
 import officerService from '../../services/officerService';
@@ -268,6 +270,7 @@ function OfficerMasterPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
+  const [draftSearch, setDraftSearch] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
@@ -326,6 +329,15 @@ function OfficerMasterPage() {
   useEffect(() => {
     setPage(0);
   }, [search, pageSize]);
+
+  function handleFilterSearch() {
+    setSearch(draftSearch);
+  }
+
+  function handleFilterClear() {
+    setDraftSearch('');
+    setSearch('');
+  }
 
   function handleExport() {
     const headers = ['#', 'Officer', 'Code', 'Mobile', 'Department', 'Designation', 'Zone', 'Status', 'Last Updated'];
@@ -398,6 +410,14 @@ function OfficerMasterPage() {
 
   return (
     <AdminLayout title="Officer Master">
+      <PageHeaderRow
+        title="Officer Master"
+        count={filtered.length}
+        addLabel="Add Officer"
+        onAdd={() => setEditing({})}
+        addDisabled={departments.length === 0 || designations.length === 0}
+      />
+
       {!isLoading && (departments.length === 0 || designations.length === 0) && (
         <TableEmpty message="Add at least one Department and Designation before creating officers." />
       )}
@@ -412,29 +432,22 @@ function OfficerMasterPage() {
       )}
 
       <div className="panel">
-        <div className="toolbar">
-          <div className="toolbar__search">
-            <SearchIcon />
+        <div className="filter-panel">
+          <div className="filter-panel__field">
+            <label htmlFor="officer-search">Name / Mobile</label>
             <input
+              id="officer-search"
               type="search"
-              placeholder="Search by name or mobile..."
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              className="filter-panel__text-input"
+              placeholder="Search by name or mobile"
+              value={draftSearch}
+              onChange={(event) => setDraftSearch(event.target.value)}
             />
           </div>
-          <div className="toolbar__actions">
-            <button type="button" className="toolbar__btn toolbar__btn--outline" onClick={handleExport}>
-              <DownloadIcon /> Export
-            </button>
-            <button
-              type="button"
-              className="toolbar__btn toolbar__btn--primary"
-              onClick={() => setEditing({})}
-              disabled={departments.length === 0 || designations.length === 0}
-            >
-              <PlusIcon /> Add Officer
-            </button>
-          </div>
+          <FilterSearchClear onSearch={handleFilterSearch} onClear={handleFilterClear} />
+          <button type="button" className="toolbar__btn toolbar__btn--outline" onClick={handleExport}>
+            <DownloadIcon /> Export
+          </button>
         </div>
 
         {isLoading ? (

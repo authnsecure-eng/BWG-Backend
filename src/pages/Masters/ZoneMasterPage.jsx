@@ -5,8 +5,11 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import Button from '../../components/Button';
 import FormInput from '../../components/FormInput';
 import Pagination from '../../components/Pagination';
+import PageHeaderRow from '../../components/PageHeaderRow';
+import FilterSelect from '../../components/FilterSelect';
+import FilterSearchClear from '../../components/FilterSearchClear';
 import { TableLoading, TableEmpty } from '../../components/TableStatus';
-import { PlusIcon, EditIcon, TrashIcon } from '../../components/Icons';
+import { EditIcon, TrashIcon } from '../../components/Icons';
 import { ApiError } from '../../services/apiClient';
 import { zoneService } from '../../services/masterService';
 
@@ -118,6 +121,7 @@ function ZoneMasterPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [filterZoneId, setFilterZoneId] = useState('');
+  const [draftFilterZoneId, setDraftFilterZoneId] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
@@ -151,6 +155,15 @@ function ZoneMasterPage() {
     setPage(0);
   }, [filterZoneId, pageSize]);
 
+  function handleFilterSearch() {
+    setFilterZoneId(draftFilterZoneId);
+  }
+
+  function handleFilterClear() {
+    setDraftFilterZoneId('');
+    setFilterZoneId('');
+  }
+
   async function handleDelete(zone) {
     setIsDeleting(true);
     setActionError('');
@@ -167,16 +180,12 @@ function ZoneMasterPage() {
 
   return (
     <AdminLayout title="Zone Master">
-      <div className="toolbar" style={{ marginBottom: '0.75rem' }}>
-        <div>
-          <p className="page-subtitle">Manage zones used across all jurisdiction masters.</p>
-        </div>
-        <div className="toolbar__actions">
-          <button type="button" className="toolbar__btn toolbar__btn--primary" onClick={() => setEditing({})}>
-            <PlusIcon /> Add Zone
-          </button>
-        </div>
-      </div>
+      <PageHeaderRow
+        title="Zone Master"
+        count={rows.length}
+        addLabel="Add Zone"
+        onAdd={() => setEditing({})}
+      />
 
       {error && (
         <p className="login-card__form-error" role="alert">
@@ -188,16 +197,16 @@ function ZoneMasterPage() {
       )}
 
       <div className="panel">
-        <div className="toolbar">
-          <div className="toolbar__field">
-            <label htmlFor="zone-filter">Zone Name</label>
-            <select id="zone-filter" value={filterZoneId} onChange={(event) => setFilterZoneId(event.target.value)}>
-              <option value="">-- All Zones --</option>
-              {zones.map((z) => (
-                <option key={z.id} value={z.id}>{z.name}</option>
-              ))}
-            </select>
-          </div>
+        <div className="filter-panel">
+          <FilterSelect
+            id="zone-filter"
+            label="Zone Name"
+            value={draftFilterZoneId}
+            onChange={setDraftFilterZoneId}
+            options={zones.map((z) => ({ value: z.id, label: z.name }))}
+            placeholder="-- All Zones --"
+          />
+          <FilterSearchClear onSearch={handleFilterSearch} onClear={handleFilterClear} />
         </div>
 
         {isLoading ? (

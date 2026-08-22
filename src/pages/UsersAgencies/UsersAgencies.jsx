@@ -10,15 +10,11 @@ import AgencyFormModal from './components/AgencyFormModal';
 import UserFormModal from './components/UserFormModal';
 import OnboardingFlow from '../../features/onboarding/OnboardingFlow';
 import Pagination from '../../components/Pagination';
+import PageHeaderRow from '../../components/PageHeaderRow';
+import FilterSelect from '../../components/FilterSelect';
+import FilterSearchClear from '../../components/FilterSearchClear';
 import { TableLoading } from '../../components/TableStatus';
-import {
-  BuildingIcon,
-  UsersIcon,
-  CheckCircleIcon,
-  ShieldCheckIcon,
-  SearchIcon,
-  PlusIcon,
-} from '../../components/Icons';
+import { BuildingIcon, UsersIcon, CheckCircleIcon, ShieldCheckIcon } from '../../components/Icons';
 import agencyService from '../../services/agencyService';
 import userService from '../../services/userService';
 import { ApiError } from '../../services/apiClient';
@@ -88,6 +84,9 @@ function UsersAgencies() {
   const [agencySearch, setAgencySearch] = useState('');
   const [userSearch, setUserSearch] = useState('');
   const [userAgencyFilter, setUserAgencyFilter] = useState('all');
+  const [draftAgencySearch, setDraftAgencySearch] = useState('');
+  const [draftUserSearch, setDraftUserSearch] = useState('');
+  const [draftUserAgencyFilter, setDraftUserAgencyFilter] = useState('all');
 
   const [agencyPage, setAgencyPage] = useState(0);
   const [agencyPageSize, setAgencyPageSize] = useState(DEFAULT_PAGE_SIZE);
@@ -184,7 +183,29 @@ function UsersAgencies() {
 
   function handleViewUsers(agencyId) {
     setUserAgencyFilter(agencyId);
+    setDraftUserAgencyFilter(agencyId);
     setActiveTab('users');
+  }
+
+  function handleAgencyFilterSearch() {
+    setAgencySearch(draftAgencySearch);
+  }
+
+  function handleAgencyFilterClear() {
+    setDraftAgencySearch('');
+    setAgencySearch('');
+  }
+
+  function handleUserFilterSearch() {
+    setUserSearch(draftUserSearch);
+    setUserAgencyFilter(draftUserAgencyFilter);
+  }
+
+  function handleUserFilterClear() {
+    setDraftUserSearch('');
+    setDraftUserAgencyFilter('all');
+    setUserSearch('');
+    setUserAgencyFilter('all');
   }
 
   function handleAgencySaved() {
@@ -268,39 +289,42 @@ function UsersAgencies() {
         />
       </section>
 
+      <PageHeaderRow
+        title={activeTab === 'agencies' ? 'Agencies' : 'Users'}
+        count={activeTab === 'agencies' ? filteredAgencies.length : filteredUsers.length}
+        addLabel={activeTab === 'agencies' ? 'Add Agency' : 'Add User'}
+        addDisabled={activeTab === 'users' && agencies.length === 0}
+        onAdd={() =>
+          activeTab === 'agencies'
+            ? setModal({ type: 'agency', record: null })
+            : setModal({
+                type: 'user',
+                record: null,
+                defaultAgencyId: userAgencyFilter !== 'all' ? userAgencyFilter : undefined,
+              })
+        }
+      />
+
       <section className="panel">
         <div className="users-agencies__panel-head">
           <Tabs tabs={TABS} activeId={activeTab} onChange={setActiveTab} />
-          <span className="users-agencies__count">
-            {activeTab === 'agencies'
-              ? `${filteredAgencies.length} of ${agencies.length} agencies`
-              : `${filteredUsers.length} of ${users.length} users`}
-          </span>
         </div>
 
         {activeTab === 'agencies' ? (
           <>
-            <div className="toolbar">
-              <label className="toolbar__search">
-                <span className="sr-only">Search agencies</span>
-                <SearchIcon />
+            <div className="filter-panel">
+              <div className="filter-panel__field">
+                <label htmlFor="agency-search">Agency</label>
                 <input
+                  id="agency-search"
                   type="search"
-                  placeholder="Search by agency name, code, contact person or mobile…"
-                  value={agencySearch}
-                  onChange={(event) => setAgencySearch(event.target.value)}
+                  className="filter-panel__text-input"
+                  placeholder="Name, code, contact person or mobile"
+                  value={draftAgencySearch}
+                  onChange={(event) => setDraftAgencySearch(event.target.value)}
                 />
-              </label>
-              <div className="toolbar__actions">
-                <button
-                  type="button"
-                  className="toolbar__btn toolbar__btn--primary"
-                  onClick={() => setModal({ type: 'agency', record: null })}
-                >
-                  <PlusIcon />
-                  <span>Add Agency</span>
-                </button>
               </div>
+              <FilterSearchClear onSearch={handleAgencyFilterSearch} onClear={handleAgencyFilterClear} />
             </div>
 
             {agenciesError && (
@@ -340,51 +364,27 @@ function UsersAgencies() {
           </>
         ) : (
           <>
-            <div className="toolbar">
-              <label className="toolbar__search">
-                <span className="sr-only">Search users</span>
-                <SearchIcon />
+            <div className="filter-panel">
+              <div className="filter-panel__field">
+                <label htmlFor="user-search">Name / Mobile / Email</label>
                 <input
+                  id="user-search"
                   type="search"
-                  placeholder="Search by name, mobile or email…"
-                  value={userSearch}
-                  onChange={(event) => setUserSearch(event.target.value)}
+                  className="filter-panel__text-input"
+                  placeholder="Name, mobile or email"
+                  value={draftUserSearch}
+                  onChange={(event) => setDraftUserSearch(event.target.value)}
                 />
-              </label>
-              <div className="toolbar__field">
-                <label htmlFor="user-agency-filter" className="sr-only">
-                  Filter by agency
-                </label>
-                <select
-                  id="user-agency-filter"
-                  value={userAgencyFilter}
-                  onChange={(event) => setUserAgencyFilter(event.target.value)}
-                >
-                  <option value="all">All Agencies</option>
-                  {agencies.map((agency) => (
-                    <option key={agency.id} value={agency.id}>
-                      {agency.agencyName}
-                    </option>
-                  ))}
-                </select>
               </div>
-              <div className="toolbar__actions">
-                <button
-                  type="button"
-                  className="toolbar__btn toolbar__btn--primary"
-                  disabled={agencies.length === 0}
-                  onClick={() =>
-                    setModal({
-                      type: 'user',
-                      record: null,
-                      defaultAgencyId: userAgencyFilter !== 'all' ? userAgencyFilter : undefined,
-                    })
-                  }
-                >
-                  <PlusIcon />
-                  <span>Add User</span>
-                </button>
-              </div>
+              <FilterSelect
+                id="user-agency-filter"
+                label="Agency"
+                value={draftUserAgencyFilter === 'all' ? '' : draftUserAgencyFilter}
+                onChange={(value) => setDraftUserAgencyFilter(value || 'all')}
+                options={agencies.map((agency) => ({ value: agency.id, label: agency.agencyName }))}
+                placeholder="All Agencies"
+              />
+              <FilterSearchClear onSearch={handleUserFilterSearch} onClear={handleUserFilterClear} />
             </div>
 
             {usersError && (

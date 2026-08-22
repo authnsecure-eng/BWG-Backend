@@ -5,8 +5,11 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import Button from '../../components/Button';
 import FormInput from '../../components/FormInput';
 import Pagination from '../../components/Pagination';
+import PageHeaderRow from '../../components/PageHeaderRow';
+import FilterSelect from '../../components/FilterSelect';
+import FilterSearchClear from '../../components/FilterSearchClear';
 import { TableLoading, TableEmpty } from '../../components/TableStatus';
-import { PlusIcon, EditIcon, TrashIcon } from '../../components/Icons';
+import { EditIcon, TrashIcon } from '../../components/Icons';
 import { ApiError } from '../../services/apiClient';
 import { zoneService, administrativeWardService } from '../../services/masterService';
 
@@ -126,6 +129,8 @@ function AdministrativeWardMasterPage() {
   const [error, setError] = useState('');
   const [filterZoneId, setFilterZoneId] = useState('');
   const [filterWardId, setFilterWardId] = useState('');
+  const [draftFilterZoneId, setDraftFilterZoneId] = useState('');
+  const [draftFilterWardId, setDraftFilterWardId] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
 
@@ -154,7 +159,9 @@ function AdministrativeWardMasterPage() {
 
   const zoneNameById = useMemo(() => new Map(zones.map((z) => [z.id, z.name])), [zones]);
 
-  const filterWardOptions = filterZoneId ? wards.filter((w) => String(w.parentId) === String(filterZoneId)) : wards;
+  const draftFilterWardOptions = draftFilterZoneId
+    ? wards.filter((w) => String(w.parentId) === String(draftFilterZoneId))
+    : wards;
 
   const rows = wards.filter((w) => {
     if (filterZoneId && String(w.parentId) !== String(filterZoneId)) return false;
@@ -167,6 +174,18 @@ function AdministrativeWardMasterPage() {
   useEffect(() => {
     setPage(0);
   }, [filterZoneId, filterWardId, pageSize]);
+
+  function handleFilterSearch() {
+    setFilterZoneId(draftFilterZoneId);
+    setFilterWardId(draftFilterWardId);
+  }
+
+  function handleFilterClear() {
+    setDraftFilterZoneId('');
+    setDraftFilterWardId('');
+    setFilterZoneId('');
+    setFilterWardId('');
+  }
 
   async function handleDelete(ward) {
     setIsDeleting(true);
@@ -184,21 +203,13 @@ function AdministrativeWardMasterPage() {
 
   return (
     <AdminLayout title="Administrative Ward Master">
-      <div className="toolbar" style={{ marginBottom: '0.75rem' }}>
-        <div>
-          <p className="page-subtitle">Manage administrative wards under each zone.</p>
-        </div>
-        <div className="toolbar__actions">
-          <button
-            type="button"
-            className="toolbar__btn toolbar__btn--primary"
-            onClick={() => setEditing({})}
-            disabled={zones.length === 0}
-          >
-            <PlusIcon /> Add Ward
-          </button>
-        </div>
-      </div>
+      <PageHeaderRow
+        title="Administrative Ward Master"
+        count={rows.length}
+        addLabel="Add Ward"
+        onAdd={() => setEditing({})}
+        addDisabled={zones.length === 0}
+      />
 
       {!isLoading && zones.length === 0 && (
         <TableEmpty message="Add a zone first before creating administrative wards." />
@@ -214,32 +225,27 @@ function AdministrativeWardMasterPage() {
       )}
 
       <div className="panel">
-        <div className="toolbar">
-          <div className="toolbar__field">
-            <label htmlFor="aw-filter-zone">Zone Name</label>
-            <select
-              id="aw-filter-zone"
-              value={filterZoneId}
-              onChange={(event) => {
-                setFilterZoneId(event.target.value);
-                setFilterWardId('');
-              }}
-            >
-              <option value="">-- All Zones --</option>
-              {zones.map((z) => (
-                <option key={z.id} value={z.id}>{z.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="toolbar__field">
-            <label htmlFor="aw-filter-ward">Administrative Ward</label>
-            <select id="aw-filter-ward" value={filterWardId} onChange={(event) => setFilterWardId(event.target.value)}>
-              <option value="">-- All Wards --</option>
-              {filterWardOptions.map((w) => (
-                <option key={w.id} value={w.id}>{w.name}</option>
-              ))}
-            </select>
-          </div>
+        <div className="filter-panel">
+          <FilterSelect
+            id="aw-filter-zone"
+            label="Zone Name"
+            value={draftFilterZoneId}
+            onChange={(value) => {
+              setDraftFilterZoneId(value);
+              setDraftFilterWardId('');
+            }}
+            options={zones.map((z) => ({ value: z.id, label: z.name }))}
+            placeholder="-- All Zones --"
+          />
+          <FilterSelect
+            id="aw-filter-ward"
+            label="Administrative Ward"
+            value={draftFilterWardId}
+            onChange={setDraftFilterWardId}
+            options={draftFilterWardOptions.map((w) => ({ value: w.id, label: w.name }))}
+            placeholder="-- All Wards --"
+          />
+          <FilterSearchClear onSearch={handleFilterSearch} onClear={handleFilterClear} />
         </div>
 
         {isLoading ? (

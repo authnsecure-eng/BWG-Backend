@@ -113,7 +113,7 @@ function Dashboard() {
   ];
 
   return (
-    <AdminLayout title="Dashboard" breadcrumb="Home / Overview">
+    <AdminLayout title="Dashboard">
       {error && (
         <p className="login-card__form-error" role="alert">
           {error}{' '}

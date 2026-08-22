@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 import Sidebar from '../pages/Dashboard/components/Sidebar';
 import DashboardHeader from '../pages/Dashboard/components/DashboardHeader';
 import authService from '../services/authService';
-import { getBreadcrumb } from '../config/navigation';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import '../pages/Dashboard/Dashboard.css';
 
+/** Defaults closed everywhere: on mobile that's the existing off-canvas
+ * drawer behavior; on desktop (>=1024px) "closed" is the persistent
+ * icon-only rail (see Sidebar.css), which is now the default look rather
+ * than something the user has to collapse into. */
 function getInitialSidebarState() {
-  if (typeof window === 'undefined') {
-    return true;
-  }
-  return window.matchMedia('(min-width: 1024px)').matches;
+  return false;
 }
 
 /** Below 1024px the sidebar is an overlay drawer, so picking a menu item
@@ -24,21 +23,13 @@ function handleSidebarNavigate(setIsSidebarOpen) {
   }
 }
 
-/**
- * `breadcrumb` is optional - most pages don't need to pass it, since it's
- * derived from the current route via the shared navigation.js config (the
- * same source of truth the sidebar uses). Pass it explicitly only for a
- * route that isn't part of the sidebar / needs a custom breadcrumb.
- */
-function AdminLayout({ title, breadcrumb, children }) {
+function AdminLayout({ title, children }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(getInitialSidebarState);
-  const location = useLocation();
   const currentUser = authService.getCurrentUser() ?? { name: 'Admin', role: 'ADMIN' };
   const displayUser = {
     name: currentUser.name,
     role: currentUser.role === 'ADMIN' ? 'Administrator' : currentUser.role,
   };
-  const resolvedBreadcrumb = breadcrumb ?? getBreadcrumb(location.pathname, title);
 
   useDocumentTitle(title);
 
@@ -66,8 +57,6 @@ function AdminLayout({ title, breadcrumb, children }) {
 
       <div className="dashboard__main-column">
         <DashboardHeader
-          title={title}
-          breadcrumb={resolvedBreadcrumb}
           user={displayUser}
           onToggleSidebar={() => setIsSidebarOpen((open) => !open)}
           isSidebarOpen={isSidebarOpen}
