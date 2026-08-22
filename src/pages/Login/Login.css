@@ -409,17 +409,21 @@
     gap: 1.25rem;
   }
 
+  .hero {
+    justify-content: center;
+  }
+
   .hero__header {
     gap: 0.6rem;
   }
 
   .hero__logo {
-    width: 3rem;
-    height: 3rem;
+    width: 2.5rem;
+    height: 2.5rem;
   }
 
   .hero__org-name {
-    font-size: 1rem;
+    font-size: 0.85rem;
   }
 
   .hero__org-name-mr,
@@ -432,7 +436,8 @@
   }
 
   .hero__title {
-    font-size: 1.3rem;
+    font-size: 1.15rem;
+    gap: 0.6rem;
   }
 
   .hero__subtitle {
@@ -440,8 +445,7 @@
   }
 
   .hero__image-wrap {
-    margin-top: 0.5rem;
-    min-height: 5rem;
+    display: none;
   }
 
   .login-card {
@@ -481,6 +485,17 @@
   }
 
   .feature-bar__description {
+    display: none;
+  }
+}
+
+/* Extreme case: even after the tier above, the card's own "or continue
+   with" branding repeat is the last thing to go before anything would
+   have to clip or scroll - it's a duplicate of the PCMC branding already
+   shown in the hero, so it's the safest thing to drop. */
+@media (max-height: 600px) and (min-width: 1024px) {
+  .login-card__divider,
+  .login-card__org {
     display: none;
   }
 }
