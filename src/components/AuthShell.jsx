@@ -107,17 +107,27 @@ function AuthShell({ ariaLabel, heading, subtitle, children }) {
       </div>
 
       <footer className="feature-bar">
-        {FEATURES.map(({ icon: Icon, title, description }) => (
-          <div className="feature-bar__item" key={title}>
-            <span className="feature-bar__icon-wrap">
-              <Icon className="feature-bar__icon" />
-            </span>
-            <div>
-              <p className="feature-bar__title">{title}</p>
-              <p className="feature-bar__description">{description}</p>
+        <svg
+          className="feature-bar__wave"
+          viewBox="0 0 1440 90"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M0,90 L0,50 C240,0 480,90 760,45 C1040,4 1260,70 1440,30 L1440,90 Z" />
+        </svg>
+        <div className="feature-bar__items">
+          {FEATURES.map(({ icon: Icon, title, description }) => (
+            <div className="feature-bar__item" key={title}>
+              <span className="feature-bar__icon-wrap">
+                <Icon className="feature-bar__icon" />
+              </span>
+              <div>
+                <p className="feature-bar__title">{title}</p>
+                <p className="feature-bar__description">{description}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </footer>
     </div>
   );

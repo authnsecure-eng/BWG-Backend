@@ -1,7 +1,9 @@
 .login-page {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background: linear-gradient(
     180deg,
     var(--color-sky-top) 0%,
@@ -11,11 +13,13 @@
 }
 
 .login-page__content {
+  --page-pad: clamp(1.5rem, 3vw, 3rem);
   flex: 1;
+  min-height: 0;
   display: flex;
   align-items: stretch;
   gap: clamp(1.5rem, 3vw, 3rem);
-  padding: clamp(1.5rem, 3vw, 3rem);
+  padding: var(--page-pad);
 }
 
 /* ---------- Hero (left) ---------- */
@@ -25,6 +29,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
 }
 
 .hero__header {
@@ -105,8 +110,11 @@
 .hero__image-wrap {
   flex: 1;
   margin-top: clamp(1rem, 2.5vw, 1.75rem);
+  margin-left: calc(-1 * var(--page-pad, 0px));
+  margin-bottom: calc(-1 * var(--page-pad, 0px));
+  width: calc(100% + var(--page-pad, 0px));
   min-height: 12rem;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   overflow: hidden;
 }
 
@@ -276,24 +284,30 @@
 /* ---------- Feature bar ---------- */
 
 .feature-bar {
+  flex-shrink: 0;
+  position: relative;
+}
+
+.feature-bar__wave {
+  display: block;
+  width: 100%;
+  height: clamp(1.5rem, 4vw, 2.75rem);
+  fill: var(--color-teal-dark);
+}
+
+.feature-bar__items {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1.5rem;
-  padding: 1.5rem clamp(1.5rem, 4vw, 4rem);
-  background: linear-gradient(100deg, var(--color-navy) 0%, var(--color-navy-2) 100%);
+  margin-top: -1px;
+  padding: 1.25rem clamp(1.5rem, 4vw, 4rem) 1.5rem;
+  background: var(--color-teal-dark);
 }
 
 .feature-bar__item {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--color-footer-border);
-}
-
-.feature-bar__item:first-child {
-  padding-left: 0;
-  border-left: none;
 }
 
 .feature-bar__icon-wrap {
@@ -304,7 +318,7 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  border: 1.5px solid var(--color-footer-border);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
 }
 
 .feature-bar__icon {
@@ -372,7 +386,7 @@
     margin: 1rem 0 0.85rem;
   }
 
-  .feature-bar {
+  .feature-bar__items {
     padding: 0.85rem clamp(1.5rem, 4vw, 4rem);
   }
 
@@ -382,7 +396,17 @@
   }
 }
 
+/* Below 1024px the hero/login stack vertically and genuinely need more
+   room than one screen - let the page scroll there instead of the
+   fixed-height/no-scroll treatment used at desktop widths. */
 @media (max-width: 1023px) {
+  .login-page {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
   .login-page__content {
     flex-direction: column;
   }
@@ -395,14 +419,9 @@
     padding-top: 0.5rem;
   }
 
-  .feature-bar {
+  .feature-bar__items {
     grid-template-columns: repeat(2, 1fr);
     row-gap: 1.5rem;
-  }
-
-  .feature-bar__item:nth-child(3) {
-    padding-left: 0;
-    border-left: none;
   }
 }
 
@@ -455,15 +474,10 @@
     font-size: 1.4rem;
   }
 
-  .feature-bar {
+  .feature-bar__items {
     grid-template-columns: 1fr 1fr;
     gap: 1.25rem;
     padding: 1.25rem 1rem;
-  }
-
-  .feature-bar__item {
-    padding-left: 0;
-    border-left: none;
   }
 
   .feature-bar__description {
