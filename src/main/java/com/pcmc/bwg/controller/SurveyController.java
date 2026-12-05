@@ -43,6 +43,22 @@ public class SurveyController {
         return ResponseEntity.ok(surveys);
     }
 
+    @GetMapping("/check-duplicate")
+    public ResponseEntity<java.util.Map<String, Object>> checkDuplicateSociety(
+            @RequestParam("societyName") String societyName,
+            @RequestParam("zone") String zone,
+            @RequestParam("ward") String ward,
+            @RequestParam(value = "electoralWard", required = false) String electoralWard,
+            @RequestParam(value = "excludeId", required = false) String excludeId) {
+        boolean duplicate = surveyService.isDuplicateSociety(societyName, zone, ward, electoralWard, excludeId);
+        return ResponseEntity.ok(java.util.Map.of(
+                "duplicate", duplicate,
+                "message", duplicate
+                        ? "A survey for this society in the same zone, ward, and electoral ward already exists."
+                        : ""
+        ));
+    }
+
     @GetMapping("/dashboard-stats")
     public ResponseEntity<DashboardStatsDto> getDashboardStats(
             @RequestParam(value = "year", required = false) String year,
@@ -94,8 +110,9 @@ public class SurveyController {
         if (pngBytes == null) {
             return ResponseEntity.notFound().build();
         }
+        String safeId = id.replaceAll("[^A-Za-z0-9_-]", "");
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"PCMC-QR-" + id + ".png\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"PCMC-QR-" + safeId + ".png\"")
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.IMAGE_PNG_VALUE)
                 .body(pngBytes);
     }

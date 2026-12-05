@@ -3,6 +3,7 @@ package com.pcmc.bwg.service;
 import com.pcmc.bwg.dto.*;
 import com.pcmc.bwg.entity.Survey;
 import com.pcmc.bwg.entity.SurveyWasteVisit;
+import com.pcmc.bwg.exception.ConflictException;
 import com.pcmc.bwg.repository.SurveyRepository;
 import com.pcmc.bwg.repository.SurveyWasteVisitRepository;
 import org.springframework.stereotype.Service;
@@ -46,6 +47,26 @@ public class SurveyService {
 
         Optional<Survey> existingOpt = surveyRepository.findById(surveyId);
         Survey survey;
+
+        String effectiveSocietyName = hasText(req.getSocietyName())
+                ? req.getSocietyName()
+                : ("residential".equalsIgnoreCase(req.getCategory()) ? req.getEstablishmentName() : null);
+        String effectiveZone = req.getZone() != null ? req.getZone() : (existingOpt.isPresent() ? existingOpt.get().getZone() : null);
+        String effectiveWard = req.getWard() != null ? req.getWard() : (existingOpt.isPresent() ? existingOpt.get().getWard() : null);
+        String effectiveElectoralWard = req.getElectoralWard() != null
+                ? req.getElectoralWard()
+                : (existingOpt.isPresent() ? existingOpt.get().getElectoralWard() : null);
+
+        if (hasText(effectiveSocietyName) && hasText(effectiveZone) && hasText(effectiveWard)) {
+            String excludeId = existingOpt.isPresent() ? surveyId : null;
+            if (surveyRepository.existsDuplicateSociety(
+                    effectiveSocietyName, effectiveZone, effectiveWard, effectiveElectoralWard, excludeId)) {
+                throw new ConflictException(
+                        "Duplicate entry: Society '" + effectiveSocietyName.trim() + "' already exists in "
+                                + effectiveZone.trim() + ", " + effectiveWard.trim()
+                                + (hasText(effectiveElectoralWard) ? ", " + effectiveElectoralWard.trim() : "") + ".");
+            }
+        }
 
         if (existingOpt.isPresent()) {
             survey = existingOpt.get();
@@ -555,5 +576,17 @@ public class SurveyService {
                 .createdAt(s.getCreatedAt())
                 .updatedAt(s.getUpdatedAt())
                 .build();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isDuplicateSociety(String societyName, String zone, String ward, String electoralWard, String excludeId) {
+        if (!hasText(societyName) || !hasText(zone) || !hasText(ward)) {
+            return false;
+        }
+        return surveyRepository.existsDuplicateSociety(societyName, zone, ward, electoralWard, excludeId);
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.trim().isEmpty();
     }
 }

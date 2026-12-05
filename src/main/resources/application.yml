@@ -1,5 +1,14 @@
 server:
   port: ${SERVER_PORT:8091}
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+    min-response-size: 1024
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:200}
+      min-spare: ${TOMCAT_MIN_SPARE_THREADS:20}
+    accept-count: ${TOMCAT_ACCEPT_COUNT:200}
 
 spring:
   application:
@@ -12,6 +21,12 @@ spring:
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:root}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:30}
+      minimum-idle: ${DB_POOL_MIN:5}
+      connection-timeout: 10000
+      idle-timeout: 300000
+      max-lifetime: 1200000
 
   jpa:
     hibernate:
@@ -65,8 +80,21 @@ app:
     encryption-key: ${AADHAAR_ENCRYPTION_KEY:CHANGE_ME_16B_KEY}
 
   file-storage:
+    provider: ${FILE_STORAGE_PROVIDER:local} # 'local' or 's3' — single switch for all media uploads
     upload-dir: ${FILE_UPLOAD_DIR:uploads/photos}
     base-url: ${FILE_BASE_URL:/files/photos}
+    s3:
+      bucket: ${AWS_S3_BUCKET:}
+      region: ${AWS_S3_REGION:ap-south-1}
+      prefix: ${AWS_S3_PREFIX:bwg-media}
+      public-base-url: ${AWS_S3_PUBLIC_BASE_URL:}
+      endpoint: ${AWS_S3_ENDPOINT:}
+      access-key: ${AWS_ACCESS_KEY_ID:}
+      secret-key: ${AWS_SECRET_ACCESS_KEY:}
+
+  version:
+    apk-dir: ${APP_APK_DIR:uploads/apk}
+    download-base-url: ${APP_APK_DOWNLOAD_BASE_URL:/api/v1/app/download}
 
   admin-bridge:
     # Pushes every survey create/update to the admin backend (BWG.git)

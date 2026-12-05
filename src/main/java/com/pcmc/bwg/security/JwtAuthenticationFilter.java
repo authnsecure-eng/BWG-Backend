@@ -39,6 +39,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 Claims claims = jwtService.parseClaims(token);
                 String subject = claims.getSubject();
                 String role = claims.get("role", String.class);
+                if (subject == null || subject.isBlank() || role == null || role.isBlank()) {
+                    throw new IllegalArgumentException("Missing subject or role claim");
+                }
                 List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role));
 
                 var authToken = new UsernamePasswordAuthenticationToken(subject, null, authorities);
