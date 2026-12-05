@@ -182,7 +182,12 @@ public class FileStorageService {
         }
     }
 
+    private static final long MAX_MEDIA_BYTES = 10L * 1024 * 1024; // 10 MB limit for photos/PDFs
+
     private String validateAndExtractExtension(MultipartFile file) {
+        if (file.getSize() > MAX_MEDIA_BYTES) {
+            throw new BadRequestException("Media file exceeds the 10 MB maximum allowed size.");
+        }
         String original = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().trim();
         int dotIdx = original.lastIndexOf('.');
         String extension = dotIdx >= 0 ? original.substring(dotIdx).toLowerCase(Locale.ROOT) : "";

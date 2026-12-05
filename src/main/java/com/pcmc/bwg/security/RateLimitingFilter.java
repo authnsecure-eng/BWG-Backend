@@ -21,7 +21,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class RateLimitingFilter extends OncePerRequestFilter {
 
     private static final long WINDOW_MS = 60_000L;
-    private static final int MAX_AUTH_OTP_REQUESTS_PER_MIN = 30;
+    private static final int MAX_AUTH_REQUESTS_PER_MIN = 120;
+    private static final int MAX_OTP_REQUESTS_PER_MIN = 30;
 
     private final Map<String, WindowCounter> counters = new ConcurrentHashMap<>();
 
@@ -31,7 +32,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
                                     @NonNull FilterChain filterChain) throws ServletException, IOException {
         String path = request.getRequestURI();
         if (isRateLimitedPath(path)) {
-            String key = resolveClientIp(request) + ":" + (path.startsWith("/api/otp") ? "otp" : "auth");
+            boolean isOtp = path.startsWith("/api/otp");
+            String key = resolveClientIp(request) + ":" + (isOtp ? "otp" : "auth");
+            int limit = isOtp ? MAX_OTP_REQUESTS_PER_MIN : MAX_AUTH_REQUESTS_PER_MIN;
             long now = System.currentTimeMillis();
 
             WindowCounter counter = counters.compute(key, (k, existing) -> {
@@ -41,7 +44,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
                 return existing;
             });
 
-            if (counter.count.incrementAndGet() > MAX_AUTH_OTP_REQUESTS_PER_MIN) {
+            if (counter.count.incrementAndGet() > limit) {
                 response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
                 response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                 response.getWriter().write("{\"status\":429,\"error\":\"Too Many Requests\",\"message\":\"Too many requests. Please wait a minute and try again.\"}");

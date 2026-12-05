@@ -31,13 +31,21 @@ public class SurveyController {
     }
 
     @GetMapping
-    public ResponseEntity<List<SurveyResponseDto>> getSurveys(
+    public ResponseEntity<?> getSurveys(
             @RequestParam(value = "category", required = false) String category,
             @RequestParam(value = "status", required = false) String status,
             @RequestParam(value = "zone", required = false) String zone,
             @RequestParam(value = "ward", required = false) String ward,
             @RequestParam(value = "search", required = false) String search,
+            @RequestParam(value = "page", required = false) Integer page,
+            @RequestParam(value = "size", required = false) Integer size,
             Authentication authentication) {
+        if (page != null) {
+            return ResponseEntity.ok(surveyService.getSurveysPaged(
+                    category, status, zone, ward, search,
+                    userId(authentication), isAdmin(authentication),
+                    page, size != null ? size : 20));
+        }
         List<SurveyResponseDto> surveys = surveyService.getSurveys(category, status, zone, ward, search,
                 userId(authentication), isAdmin(authentication));
         return ResponseEntity.ok(surveys);

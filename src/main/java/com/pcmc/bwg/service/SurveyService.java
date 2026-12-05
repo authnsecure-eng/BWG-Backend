@@ -6,6 +6,8 @@ import com.pcmc.bwg.entity.SurveyWasteVisit;
 import com.pcmc.bwg.exception.ConflictException;
 import com.pcmc.bwg.repository.SurveyRepository;
 import com.pcmc.bwg.repository.SurveyWasteVisitRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.access.AccessDeniedException;
@@ -37,8 +39,7 @@ public class SurveyService {
     public SurveyResponseDto createSurvey(SurveyCreateRequest req, Long userId, boolean isAdmin) {
         String surveyId = req.getId();
         if (surveyId == null || surveyId.trim().isEmpty()) {
-            int randomNum = 10000 + new Random().nextInt(90000);
-            surveyId = "BWG-2026-" + randomNum;
+            surveyId = "BWG-2026-" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
         }
 
         String docUrl = (req.getBuildingPermissionDocUrl() != null && !req.getBuildingPermissionDocUrl().trim().isEmpty())
@@ -279,9 +280,18 @@ public class SurveyService {
         String filterZone = (zone != null && !zone.equalsIgnoreCase("All Zones")) ? zone : null;
         String filterWard = (ward != null && !ward.equalsIgnoreCase("All Wards")) ? ward : null;
 
-        DashboardStatsDto.CategoryStatDto residential = computeCategoryStat("residential", "Residential Survey Overview", filterZone, filterWard, userId, isAdmin);
-        DashboardStatsDto.CategoryStatDto commercial = computeCategoryStat("commercial", "Commercial Survey Overview", filterZone, filterWard, userId, isAdmin);
-        DashboardStatsDto.CategoryStatDto institutional = computeCategoryStat("institutional", "Institutional Survey Overview", filterZone, filterWard, userId, isAdmin);
+        List<Object[]> rows = surveyRepository.countStatsGrouped(filterZone, filterWard, userId, isAdmin);
+        Map<String, Map<String, Long>> counts = new HashMap<>();
+        for (Object[] row : rows) {
+            String cat = row[0] != null ? row[0].toString().toLowerCase() : "";
+            String st = row[1] != null ? row[1].toString().toLowerCase() : "";
+            long cnt = ((Number) row[2]).longValue();
+            counts.computeIfAbsent(cat, k -> new HashMap<>()).merge(st, cnt, Long::sum);
+        }
+
+        DashboardStatsDto.CategoryStatDto residential = buildCategoryStat("residential", "Residential Survey Overview", counts);
+        DashboardStatsDto.CategoryStatDto commercial = buildCategoryStat("commercial", "Commercial Survey Overview", counts);
+        DashboardStatsDto.CategoryStatDto institutional = buildCategoryStat("institutional", "Institutional Survey Overview", counts);
 
         long overallTotal = residential.getTotalSurvey().getCount() + commercial.getTotalSurvey().getCount() + institutional.getTotalSurvey().getCount();
         long overallApproved = residential.getSurveyApproved().getCount() + commercial.getSurveyApproved().getCount() + institutional.getSurveyApproved().getCount();
@@ -309,11 +319,12 @@ public class SurveyService {
                 .build();
     }
 
-    private DashboardStatsDto.CategoryStatDto computeCategoryStat(String category, String title, String zone, String ward, Long userId, boolean isAdmin) {
-        long total = surveyRepository.countFiltered(category, null, zone, ward, userId, isAdmin);
-        long approved = surveyRepository.countFiltered(category, "approved", zone, ward, userId, isAdmin);
-        long rejected = surveyRepository.countFiltered(category, "rejected", zone, ward, userId, isAdmin);
-        long pending = surveyRepository.countFiltered(category, "pending", zone, ward, userId, isAdmin);
+    private DashboardStatsDto.CategoryStatDto buildCategoryStat(String category, String title, Map<String, Map<String, Long>> counts) {
+        Map<String, Long> byStatus = counts.getOrDefault(category, Collections.emptyMap());
+        long approved = byStatus.getOrDefault("approved", 0L);
+        long rejected = byStatus.getOrDefault("rejected", 0L);
+        long pending = byStatus.getOrDefault("pending", 0L);
+        long total = byStatus.values().stream().mapToLong(Long::longValue).sum();
 
         String appPercent = total > 0 ? (Math.round((double) approved / total * 100)) + "%" : "0%";
         String rejPercent = total > 0 ? (Math.round((double) rejected / total * 100)) + "%" : "0%";
@@ -332,7 +343,22 @@ public class SurveyService {
     @Transactional(readOnly = true)
     public List<SurveyResponseDto> getSurveys(String category, String status, String zone, String ward, String search, Long userId, boolean isAdmin) {
         List<Survey> list = surveyRepository.filterSurveys(category, status, zone, ward, search, userId, isAdmin);
-        return list.stream().map(this::mapToDto).collect(Collectors.toList());
+        return list.stream().map(s -> mapToDto(s, false)).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public PagedSurveyResponse getSurveysPaged(String category, String status, String zone, String ward, String search,
+                                               Long userId, boolean isAdmin, int page, int size) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(Math.max(1, size), 100);
+        Page<Survey> result = surveyRepository.filterSurveysPaged(
+                category, status, zone, ward, search, userId, isAdmin, PageRequest.of(safePage, safeSize));
+        List<SurveyResponseDto> content = result.getContent().stream()
+                .map(s -> mapToDto(s, false))
+                .collect(Collectors.toList());
+        return new PagedSurveyResponse(
+                content, result.getNumber(), result.getSize(),
+                result.getTotalElements(), result.getTotalPages(), result.isLast());
     }
 
     @Transactional(readOnly = true)
@@ -456,6 +482,10 @@ public class SurveyService {
     }
 
     private SurveyResponseDto mapToDto(Survey s) {
+        return mapToDto(s, true);
+    }
+
+    private SurveyResponseDto mapToDto(Survey s, boolean includeQr) {
         String bwgLabel = Boolean.TRUE.equals(s.getIsBwg()) ? "BWG: YES" : "BWG: NO";
 
         List<WasteVisitDto> visitDtos = s.getWasteVisits() == null ? Collections.emptyList() :
@@ -477,9 +507,12 @@ public class SurveyService {
                         .sorted(Comparator.comparing(WasteVisitDto::getDayNumber))
                         .collect(Collectors.toList());
 
-        String qrPayloadText = String.format("PCMC BWG SURVEY REGISTRATION\nID: %s\nEstablishment: %s\nCategory: %s\nStatus: %s\nBWG Classification: %s\nZone: %s | Ward: %s",
-                s.getId(), s.getEstablishmentName(), s.getCategory(), s.getStatus(), bwgLabel, s.getZone(), s.getWard());
-        String qrBase64 = qrCodeService.generateQRCodeBase64(qrPayloadText, 250, 250);
+        String qrBase64 = null;
+        if (includeQr) {
+            String qrPayloadText = String.format("PCMC BWG SURVEY REGISTRATION\nID: %s\nEstablishment: %s\nCategory: %s\nStatus: %s\nBWG Classification: %s\nZone: %s | Ward: %s",
+                    s.getId(), s.getEstablishmentName(), s.getCategory(), s.getStatus(), bwgLabel, s.getZone(), s.getWard());
+            qrBase64 = qrCodeService.generateQRCodeBase64(qrPayloadText, 250, 250);
+        }
 
         return SurveyResponseDto.builder()
                 .id(s.getId())

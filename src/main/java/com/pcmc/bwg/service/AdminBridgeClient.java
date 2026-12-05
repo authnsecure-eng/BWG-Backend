@@ -10,6 +10,7 @@ import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,7 +62,8 @@ public class AdminBridgeClient {
         this.surveyRepository = surveyRepository;
     }
 
-    /** Fire-and-forget: logs and swallows every failure, never throws. */
+    /** Fire-and-forget async push: logs and swallows every failure, never blocks caller. */
+    @Async
     public void push(Survey survey) {
         if (!properties.isEnabled()) {
             return;
@@ -106,7 +108,7 @@ public class AdminBridgeClient {
         if (!properties.isEnabled()) {
             return;
         }
-        List<Survey> pending = surveyRepository.findByAdminSyncedAtIsNull();
+        List<Survey> pending = surveyRepository.findTop50ByAdminSyncedAtIsNullOrderByCreatedAtAsc();
         if (pending.isEmpty()) {
             return;
         }

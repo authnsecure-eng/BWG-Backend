@@ -22,7 +22,7 @@ public class AppVersionController {
         this.appVersionService = appVersionService;
     }
 
-    @GetMapping({"/api/v1/app/version", "/api/app/version"})
+    @GetMapping({ "/api/v1/app/version", "/api/app/version" })
     public ResponseEntity<AppVersionResponse> checkVersion(
             @RequestParam(value = "currentVersion", required = false) String currentVersion,
             @RequestParam(value = "versionCode", required = false) Integer versionCode,
@@ -31,7 +31,7 @@ public class AppVersionController {
         return ResponseEntity.ok(appVersionService.checkVersion(currentVersion, versionCode, origin));
     }
 
-    @GetMapping({"/api/v1/app/download/{filename}", "/api/app/download/{filename}"})
+    @GetMapping({ "/api/v1/app/download/{filename}", "/api/app/download/{filename}" })
     public ResponseEntity<Resource> downloadApk(@PathVariable("filename") String filename) {
         Resource resource = appVersionService.loadApk(filename);
         String resolvedName = resource.getFilename() != null ? resource.getFilename() : "bwg-mobile.apk";

@@ -291,6 +291,7 @@ public class Survey {
     private LocalDateTime adminSyncedAt;
 
     @OneToMany(mappedBy = "survey", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @org.hibernate.annotations.BatchSize(size = 50)
     @JsonManagedReference
     private List<SurveyWasteVisit> wasteVisits = new ArrayList<>();
 

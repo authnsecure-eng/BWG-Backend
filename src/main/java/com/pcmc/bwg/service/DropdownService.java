@@ -128,8 +128,17 @@ public class DropdownService {
                 .collect(Collectors.toList());
     }
 
+    private volatile Map<String, List<DropdownOptionDto>> cachedAllDropdowns;
+    private volatile long cacheExpiresAtMs = 0L;
+
     @Transactional(readOnly = true)
     public Map<String, List<DropdownOptionDto>> getAllDropdowns() {
+        long now = System.currentTimeMillis();
+        Map<String, List<DropdownOptionDto>> cached = this.cachedAllDropdowns;
+        if (cached != null && now < cacheExpiresAtMs) {
+            return cached;
+        }
+
         List<DropdownOption> allOptions = dropdownRepository.findAll();
         Map<String, List<DropdownOptionDto>> result = new HashMap<>();
 
@@ -150,6 +159,8 @@ public class DropdownService {
         result.put("WARD", liveWardOptions(null));
         result.put("ELECTORAL_WARD", liveElectoralWardOptions(null));
 
+        this.cachedAllDropdowns = result;
+        this.cacheExpiresAtMs = now + 300_000L; // 5-minute TTL
         return result;
     }
 }
