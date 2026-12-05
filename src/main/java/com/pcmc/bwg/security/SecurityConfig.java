@@ -21,8 +21,8 @@ public class SecurityConfig {
     private final FileStorageProperties fileStorageProperties;
 
     public SecurityConfig(JwtService jwtService,
-                           RestAuthenticationEntryPoint restAuthenticationEntryPoint,
-                           FileStorageProperties fileStorageProperties) {
+            RestAuthenticationEntryPoint restAuthenticationEntryPoint,
+            FileStorageProperties fileStorageProperties) {
         this.jwtService = jwtService;
         this.restAuthenticationEntryPoint = restAuthenticationEntryPoint;
         this.fileStorageProperties = fileStorageProperties;
@@ -42,10 +42,11 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(eh -> eh.authenticationEntryPoint(restAuthenticationEntryPoint))
                 .headers(headers -> headers
-                        .contentTypeOptions(cto -> {})
+                        .contentTypeOptions(cto -> {
+                        })
                         .frameOptions(fo -> fo.deny())
-                        .referrerPolicy(rp -> rp.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-                )
+                        .referrerPolicy(rp -> rp
+                                .policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/api/v1/auth/**").permitAll()
                         .requestMatchers("/api/otp/**").permitAll()
@@ -56,8 +57,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/surveys/**", "/api/surveys/**").authenticated()
                         .requestMatchers("/api/v1/media/**", "/api/media/**").authenticated()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
-                )
+                        .anyRequest().authenticated())
                 .addFilterBefore(new RateLimitingFilter(), UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
 
