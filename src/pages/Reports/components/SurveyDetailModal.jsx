@@ -25,12 +25,16 @@ function formatBoolean(value) {
 
 function formatDateTime(value) {
   if (!value) return '—';
-  return new Date(value).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 function formatDate(value) {
   if (!value) return '—';
-  return new Date(value).toLocaleDateString('en-IN', { dateStyle: 'medium' });
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleDateString('en-IN', { dateStyle: 'medium' });
 }
 
 function Field({ label, value }) {
@@ -66,7 +70,7 @@ function PhotoField({ label, path, onOpen }) {
   const canOpen = Boolean(url) && !imgFailed;
 
   const preview = canOpen ? (
-    <img src={url} alt="" onError={() => setImgFailed(true)} />
+    <img src={url} alt={label} onError={() => setImgFailed(true)} />
   ) : (
     <DocumentIcon />
   );
@@ -306,6 +310,115 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               <PhotoField label="Site Overall Photo" path={survey.siteOverallPhotoPath} onOpen={setOpenPhoto} />
               <PhotoField label="Waste Handling Photo" path={survey.wasteHandlingPhotoPath} onOpen={setOpenPhoto} />
             </Section>
+
+            {survey.mobileSurveyId && (
+              <>
+                <Section title="Mobile Submission">
+                  <Field label="Mobile Survey ID" value={formatValue(survey.mobileSurveyId)} />
+                  <Field label="Zone (as submitted)" value={formatValue(survey.zoneNameSnapshot)} />
+                  <Field label="Ward" value={formatValue(survey.ward)} />
+                  <Field label="Electoral Ward" value={formatValue(survey.electoralWardName)} />
+                  <Field label="Sub-Category" value={formatValue(survey.subCategoryType)} />
+                  <Field label="Society / Organization Name" value={formatValue(survey.societyName)} />
+                  <Field label="CHS Registration No" value={formatValue(survey.chsRegNo)} />
+                  <Field label="PTIN" value={formatValue(survey.ptin)} />
+                  <Field label="GSTIN" value={formatValue(survey.gstin)} />
+                </Section>
+
+                <Section title="Building Details (Mobile)">
+                  <Field label="Total Floors" value={formatValue(survey.mobileTotalFloors)} />
+                  <Field label="Total Units" value={formatValue(survey.mobileTotalUnits)} />
+                  <Field label="Building Permission Ref No" value={formatValue(survey.buildingPermissionRefNo)} />
+                  <FullWidthField label="Building Remarks" value={formatValue(survey.buildingRemarks)} />
+                </Section>
+
+                <Section title="Water Connection (Mobile)">
+                  <Field label="Water Consumer No" value={formatValue(survey.waterConsumerNo)} />
+                  <Field label="Billing Period" value={formatValue(survey.waterBillingPeriod)} />
+                  <Field label="Units Consumed" value={formatValue(survey.waterUnitsConsumed)} />
+                </Section>
+
+                <Section title="Waste Disposal Arrangement">
+                  <Field label="Overall Disposal Mode" value={formatValue(survey.overallDisposalMode)} />
+                  <Field label="Vendor Name" value={formatValue(survey.vendorName)} />
+                  <Field label="MOU Validity" value={formatValue(survey.mouValidity)} />
+                  <Field label="Processing Destination" value={formatValue(survey.processingDestination)} />
+                  <Field label="Waste Given to Other Agency" value={formatValue(survey.wasteGivenToOtherAgency)} />
+                  <FullWidthField label="Private Vendor Details" value={formatValue(survey.privateVendorDetails)} />
+                </Section>
+
+                {survey.hasBiogasPlant && (
+                  <Section title="Biogas Plant">
+                    <Field label="Capacity" value={formatValue(survey.biogasCapacity)} />
+                    <Field label="Capacity Unit" value={formatValue(survey.biogasCapacityUnit)} />
+                    <Field label="Space Available (sq.m)" value={formatValue(survey.biogasSpaceAvailableSqM)} />
+                    <Field label="By-product Usage" value={formatValue(survey.biogasByProductUsage)} />
+                    <Field label="Operational Status" value={formatValue(survey.biogasOperationalStatus)} />
+                    <FullWidthField label="Remarks" value={formatValue(survey.biogasRemarks)} />
+                  </Section>
+                )}
+
+                <Section title="Geofence">
+                  <Field label="Latitude" value={formatValue(survey.geofenceLatitude)} />
+                  <Field label="Longitude" value={formatValue(survey.geofenceLongitude)} />
+                  <Field label="Radius (m)" value={formatValue(survey.geofenceRadiusMeters)} />
+                </Section>
+
+                <Section title="Surveyor Verification">
+                  <Field label="Surveyor Name" value={formatValue(survey.surveyorName)} />
+                  <Field label="GPS" value={formatValue(survey.surveyorGps)} />
+                  <Field label="Timestamp" value={formatDateTime(survey.surveyorTimestamp)} />
+                  <Field label="Verified" value={formatBoolean(survey.surveyorVerified)} />
+                </Section>
+
+                <Section title="CPCB Filing">
+                  <Field label="Completed" value={formatBoolean(survey.cpcbCompleted)} />
+                  <Field label="Acknowledgement No" value={formatValue(survey.cpcbAckNumber)} />
+                  <Field label="Submission Date" value={formatDate(survey.cpcbSubmissionDate)} />
+                </Section>
+
+                <Section title="Mobile Photos & Documents" bodyClassName="detail-photo-grid">
+                  <PhotoField label="Signage Photo" path={survey.signagePhotoPath} onOpen={setOpenPhoto} />
+                  <PhotoField label="Building Permission Doc" path={survey.buildingPermissionDocPath} onOpen={setOpenPhoto} />
+                  <PhotoField label="Water Bill" path={survey.waterBillDocPath} onOpen={setOpenPhoto} />
+                  <PhotoField label="Agency Document" path={survey.agencyDocumentPhotoPath} onOpen={setOpenPhoto} />
+                  <PhotoField label="Biogas Photo" path={survey.biogasPhotoPath} onOpen={setOpenPhoto} />
+                  <PhotoField label="Geofence Photo" path={survey.geofencePhotoPath} onOpen={setOpenPhoto} />
+                  <PhotoField label="Surveyor Selfie" path={survey.surveyorSelfiePath} onOpen={setOpenPhoto} />
+                </Section>
+
+                <Section title="Photo Capture Proof (GPS + Time)">
+                  <Field label="Premises Photo Location" value={formatValue(survey.premisesPhotoGeo)} />
+                  <Field label="Premises Photo Time" value={formatDateTime(survey.premisesPhotoTime)} />
+                  <Field label="Signage Photo Location" value={formatValue(survey.signagePhotoGeo)} />
+                  <Field label="Signage Photo Time" value={formatDateTime(survey.signagePhotoTime)} />
+                  <Field label="Building Permission Location" value={formatValue(survey.buildingPermissionGeo)} />
+                  <Field label="Building Permission Time" value={formatDateTime(survey.buildingPermissionTime)} />
+                  <Field label="Declaration File Location" value={formatValue(survey.declarationFileGeo)} />
+                  <Field label="Declaration File Time" value={formatDateTime(survey.declarationFileTime)} />
+                </Section>
+
+                {survey.wasteVisits && survey.wasteVisits.length > 0 && (
+                  <Section title="Day-wise Waste Visits" bodyClassName="detail-waste-visits">
+                    {survey.wasteVisits.map((visit) => (
+                      <div className="detail-waste-visit" key={visit.dayNumber}>
+                        <p className="detail-waste-visit__title">
+                          Day {visit.dayNumber}
+                          {visit.visitDate ? ` — ${formatDate(visit.visitDate)}` : ''}
+                        </p>
+                        <div className="form-grid">
+                          <Field label="Wet Waste (kg)" value={formatValue(visit.wetWasteKg)} />
+                          <Field label="Dry Waste (kg)" value={formatValue(visit.dryWasteKg)} />
+                          <Field label="Garden Waste (kg)" value={formatValue(visit.gardenWasteKg)} />
+                          <Field label="Total Waste (kg)" value={formatValue(visit.totalWasteKg)} />
+                          <Field label="Completed" value={formatBoolean(visit.isCompleted)} />
+                        </div>
+                      </div>
+                    ))}
+                  </Section>
+                )}
+              </>
+            )}
           </div>
         </>
       )}

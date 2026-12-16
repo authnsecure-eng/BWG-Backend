@@ -136,6 +136,7 @@ function Reports() {
     try {
       const { blob, filename } = await reportService.exportExcel({
         ...filters,
+        search: searchInput,
         fromDate: dateRange.start,
         toDate: dateRange.end,
       });

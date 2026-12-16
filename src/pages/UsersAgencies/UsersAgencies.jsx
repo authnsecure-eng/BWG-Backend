@@ -151,7 +151,8 @@ function UsersAgencies() {
   const filteredUsers = useMemo(() => {
     const term = userSearch.trim().toLowerCase();
     return users.filter((user) => {
-      const matchesAgency = userAgencyFilter === 'all' || user.agencyId === userAgencyFilter;
+      const matchesAgency =
+        userAgencyFilter === 'all' || String(user.agencyId) === String(userAgencyFilter);
       const matchesSearch =
         term === '' ||
         user.fullName?.toLowerCase().includes(term) ||

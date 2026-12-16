@@ -51,10 +51,10 @@ function Dashboard() {
       const summaryData = summaryResult ?? {};
 
       setSummary({
-        totalApplications: summaryData.totalApplications,
-        bwgCount: summaryData.bwgCount,
-        approved: summaryData.approved,
-        rejected: summaryData.rejected,
+        totalApplications: Number(summaryData.totalApplications ?? 0),
+        bwgCount: Number(summaryData.bwgCount ?? 0),
+        approved: Number(summaryData.approved ?? 0),
+        rejected: Number(summaryData.rejected ?? 0),
       });
       setWaste({
         wetWasteMt: Number(summaryData.wasteSummary?.wetWasteMt ?? 0),
@@ -84,7 +84,7 @@ function Dashboard() {
   const kpis = [
     {
       icon: TruckIcon,
-      iconVariant: 'green',
+      iconVariant: 'teal',
       title: 'Total Registered BWGs',
       value: summary.bwgCount.toLocaleString('en-IN'),
       meta: 'Live count',

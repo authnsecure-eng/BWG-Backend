@@ -128,3 +128,23 @@
   border-radius: var(--radius-md);
   object-fit: contain;
 }
+
+.detail-waste-visits {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.detail-waste-visit {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: 0.85rem 1rem;
+}
+
+.detail-waste-visit__title {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-teal);
+}

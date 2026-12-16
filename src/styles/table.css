@@ -1,5 +1,14 @@
 .data-table-wrap {
   overflow-x: auto;
+  /* A non-visible overflow-x forces overflow-y's computed value to auto
+     too (can't be escaped by setting overflow-y explicitly). Inside the
+     .dashboard__content flex column that in turn makes this element's
+     flex min-height resolve to 0 instead of its content size, so the
+     flex algorithm shrank it before ever letting the page itself scroll -
+     silently hiding rows behind a tiny internal scrollbar. flex-shrink:0
+     keeps it at its natural content height so .dashboard__content's own
+     overflow-y:auto is what scrolls, not this wrapper. */
+  flex-shrink: 0;
 }
 
 .data-table {

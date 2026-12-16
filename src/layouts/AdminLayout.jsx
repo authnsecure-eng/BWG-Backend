@@ -5,12 +5,21 @@ import authService from '../services/authService';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import '../pages/Dashboard/Dashboard.css';
 
+/** Every page renders its own <AdminLayout>, so React Router fully
+ * unmounts/remounts it on each navigation (no shared layout route/Outlet).
+ * A plain useState(false) would therefore reset the sidebar to closed on
+ * every single link click, regardless of screen size or the desktop-only
+ * guard in handleSidebarNavigate below. Mirroring the open/closed flag into
+ * this module-level variable lets a freshly-mounted AdminLayout pick up
+ * where the last one left off instead of always starting closed. */
+let sharedSidebarOpen = false;
+
 /** Defaults closed everywhere: on mobile that's the existing off-canvas
  * drawer behavior; on desktop (>=1024px) "closed" is the persistent
  * icon-only rail (see Sidebar.css), which is now the default look rather
  * than something the user has to collapse into. */
 function getInitialSidebarState() {
-  return false;
+  return sharedSidebarOpen;
 }
 
 /** Below 1024px the sidebar is an overlay drawer, so picking a menu item
@@ -24,7 +33,15 @@ function handleSidebarNavigate(setIsSidebarOpen) {
 }
 
 function AdminLayout({ title, children }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(getInitialSidebarState);
+  const [isSidebarOpen, setIsSidebarOpenState] = useState(getInitialSidebarState);
+
+  function setIsSidebarOpen(update) {
+    setIsSidebarOpenState((current) => {
+      const next = typeof update === 'function' ? update(current) : update;
+      sharedSidebarOpen = next;
+      return next;
+    });
+  }
   const currentUser = authService.getCurrentUser() ?? { name: 'Admin', role: 'ADMIN' };
   const displayUser = {
     name: currentUser.name,
