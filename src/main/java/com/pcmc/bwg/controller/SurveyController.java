@@ -57,12 +57,13 @@ public class SurveyController {
             @RequestParam("zone") String zone,
             @RequestParam("ward") String ward,
             @RequestParam(value = "electoralWard", required = false) String electoralWard,
+            @RequestParam(value = "beat", required = false) String beat,
             @RequestParam(value = "excludeId", required = false) String excludeId) {
-        boolean duplicate = surveyService.isDuplicateSociety(societyName, zone, ward, electoralWard, excludeId);
+        boolean duplicate = surveyService.isDuplicateSociety(societyName, zone, ward, electoralWard, beat, excludeId);
         return ResponseEntity.ok(java.util.Map.of(
                 "duplicate", duplicate,
                 "message", duplicate
-                        ? "A survey for this society in the same zone, ward, and electoral ward already exists."
+                        ? "A survey for this society in the same zone, ward, electoral ward, and beat already exists."
                         : ""
         ));
     }

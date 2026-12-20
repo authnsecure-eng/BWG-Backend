@@ -88,12 +88,14 @@ public interface SurveyRepository extends JpaRepository<Survey, String>, JpaSpec
            "LOWER(TRIM(s.zone)) = LOWER(TRIM(:zone)) AND " +
            "LOWER(TRIM(s.ward)) = LOWER(TRIM(:ward)) AND " +
            "COALESCE(LOWER(TRIM(s.electoralWard)), '') = COALESCE(LOWER(TRIM(:electoralWard)), '') AND " +
+           "COALESCE(LOWER(TRIM(s.beat)), '') = COALESCE(LOWER(TRIM(:beat)), '') AND " +
            "(:excludeId IS NULL OR :excludeId = '' OR s.id <> :excludeId)")
     boolean existsDuplicateSociety(
             @Param("societyName") String societyName,
             @Param("zone") String zone,
             @Param("ward") String ward,
             @Param("electoralWard") String electoralWard,
+            @Param("beat") String beat,
             @Param("excludeId") String excludeId
     );
 }

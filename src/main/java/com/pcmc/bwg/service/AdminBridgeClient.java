@@ -126,6 +126,11 @@ public class AdminBridgeClient {
         m.put("zone", s.getZone());
         m.put("ward", s.getWard());
         m.put("electoralWard", s.getElectoralWard());
+        m.put("beat", s.getBeat());
+        m.put("zoneId", s.getZoneId());
+        m.put("administrativeWardId", s.getAdministrativeWardId());
+        m.put("electoralWardId", s.getElectoralWardId());
+        m.put("beatId", s.getBeatId());
         m.put("contactName", s.getContactName());
         m.put("contactDesignation", s.getContactDesignation());
         m.put("contactMobile", s.getContactMobile());

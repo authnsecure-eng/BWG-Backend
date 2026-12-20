@@ -21,6 +21,11 @@ public class SurveyCreateRequest {
     private String ward;
 
     private String electoralWard;
+    private String beat;
+    private Long zoneId;
+    private Long administrativeWardId;
+    private Long electoralWardId;
+    private Long beatId;
 
     @NotBlank(message = "Contact name is required")
     private String contactName;
@@ -143,6 +148,21 @@ public class SurveyCreateRequest {
 
     public String getElectoralWard() { return electoralWard; }
     public void setElectoralWard(String electoralWard) { this.electoralWard = electoralWard; }
+
+    public String getBeat() { return beat; }
+    public void setBeat(String beat) { this.beat = beat; }
+
+    public Long getZoneId() { return zoneId; }
+    public void setZoneId(Long zoneId) { this.zoneId = zoneId; }
+
+    public Long getAdministrativeWardId() { return administrativeWardId; }
+    public void setAdministrativeWardId(Long administrativeWardId) { this.administrativeWardId = administrativeWardId; }
+
+    public Long getElectoralWardId() { return electoralWardId; }
+    public void setElectoralWardId(Long electoralWardId) { this.electoralWardId = electoralWardId; }
+
+    public Long getBeatId() { return beatId; }
+    public void setBeatId(Long beatId) { this.beatId = beatId; }
 
     public String getContactName() { return contactName; }
     public void setContactName(String contactName) { this.contactName = contactName; }

@@ -62,8 +62,8 @@ class SurveyServiceDuplicateTest {
         );
         SurveyService surveyService = new SurveyService(repo, null, null, null);
 
-        assertFalse(surveyService.isDuplicateSociety("", "Zone A", "Ward 1", "EW1", null));
-        assertFalse(surveyService.isDuplicateSociety("Sun City", "", "Ward 1", "EW1", null));
+        assertFalse(surveyService.isDuplicateSociety("", "Zone A", "Ward 1", "EW1", "Beat 1", null));
+        assertFalse(surveyService.isDuplicateSociety("Sun City", "", "Ward 1", "EW1", "Beat 1", null));
         assertFalse(repoCalled.get());
     }
 }

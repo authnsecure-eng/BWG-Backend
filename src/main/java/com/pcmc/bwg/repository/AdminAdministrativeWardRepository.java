@@ -10,4 +10,5 @@ public interface AdminAdministrativeWardRepository extends JpaRepository<AdminAd
     List<AdminAdministrativeWard> findByParentIdAndStatusOrderByNameAsc(Long parentId, String status);
     List<AdminAdministrativeWard> findByStatusOrderByNameAsc(String status);
     Optional<AdminAdministrativeWard> findByNameIgnoreCaseAndStatus(String name, String status);
+    Optional<AdminAdministrativeWard> findByParentIdAndNameIgnoreCaseAndStatus(Long parentId, String name, String status);
 }

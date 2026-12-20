@@ -36,6 +36,21 @@ public class Survey {
     @Column(name = "electoral_ward", length = 100)
     private String electoralWard;
 
+    @Column(name = "beat", length = 100)
+    private String beat;
+
+    @Column(name = "zone_id")
+    private Long zoneId;
+
+    @Column(name = "administrative_ward_id")
+    private Long administrativeWardId;
+
+    @Column(name = "electoral_ward_id")
+    private Long electoralWardId;
+
+    @Column(name = "beat_id")
+    private Long beatId;
+
     @Column(name = "contact_name", nullable = false, length = 150)
     private String contactName;
 
@@ -321,6 +336,21 @@ public class Survey {
 
     public String getElectoralWard() { return electoralWard; }
     public void setElectoralWard(String electoralWard) { this.electoralWard = electoralWard; }
+
+    public String getBeat() { return beat; }
+    public void setBeat(String beat) { this.beat = beat; }
+
+    public Long getZoneId() { return zoneId; }
+    public void setZoneId(Long zoneId) { this.zoneId = zoneId; }
+
+    public Long getAdministrativeWardId() { return administrativeWardId; }
+    public void setAdministrativeWardId(Long administrativeWardId) { this.administrativeWardId = administrativeWardId; }
+
+    public Long getElectoralWardId() { return electoralWardId; }
+    public void setElectoralWardId(Long electoralWardId) { this.electoralWardId = electoralWardId; }
+
+    public Long getBeatId() { return beatId; }
+    public void setBeatId(Long beatId) { this.beatId = beatId; }
 
     public String getContactName() { return contactName; }
     public void setContactName(String contactName) { this.contactName = contactName; }
@@ -650,6 +680,11 @@ public class Survey {
         public Builder zone(String zone) { survey.setZone(zone); return this; }
         public Builder ward(String ward) { survey.setWard(ward); return this; }
         public Builder electoralWard(String electoralWard) { survey.setElectoralWard(electoralWard); return this; }
+        public Builder beat(String beat) { survey.setBeat(beat); return this; }
+        public Builder zoneId(Long zoneId) { survey.setZoneId(zoneId); return this; }
+        public Builder administrativeWardId(Long administrativeWardId) { survey.setAdministrativeWardId(administrativeWardId); return this; }
+        public Builder electoralWardId(Long electoralWardId) { survey.setElectoralWardId(electoralWardId); return this; }
+        public Builder beatId(Long beatId) { survey.setBeatId(beatId); return this; }
         public Builder contactName(String contactName) { survey.setContactName(contactName); return this; }
         public Builder contactDesignation(String contactDesignation) { survey.setContactDesignation(contactDesignation); return this; }
         public Builder contactMobile(String contactMobile) { survey.setContactMobile(contactMobile); return this; }

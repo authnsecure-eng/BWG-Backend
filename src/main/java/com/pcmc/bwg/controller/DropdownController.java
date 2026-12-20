@@ -28,15 +28,31 @@ public class DropdownController {
     @GetMapping("/options")
     public ResponseEntity<List<DropdownOptionDto>> getDropdownOptions(
             @RequestParam("group") String group,
-            @RequestParam(value = "parentValue", required = false) String parentValue) {
-        List<DropdownOptionDto> options = dropdownService.getDropdownOptions(group, parentValue);
+            @RequestParam(value = "parentValue", required = false) String parentValue,
+            @RequestParam(value = "parentId", required = false) Long parentId) {
+        List<DropdownOptionDto> options = dropdownService.getDropdownOptions(group, parentValue, parentId);
         return ResponseEntity.ok(options);
     }
 
     @GetMapping("/wards")
     public ResponseEntity<List<DropdownOptionDto>> getWardsByZone(
-            @RequestParam(value = "zone", required = false) String zone) {
-        List<DropdownOptionDto> wards = dropdownService.getDropdownOptions("WARD", zone);
+            @RequestParam(value = "zone", required = false) String zone,
+            @RequestParam(value = "zoneId", required = false) Long zoneId) {
+        List<DropdownOptionDto> wards = dropdownService.getDropdownOptions("WARD", zone, zoneId);
         return ResponseEntity.ok(wards);
+    }
+
+    @GetMapping("/electoral-wards")
+    public ResponseEntity<List<DropdownOptionDto>> getElectoralWardsByWard(
+            @RequestParam(value = "ward", required = false) String ward,
+            @RequestParam(value = "wardId", required = false) Long wardId) {
+        return ResponseEntity.ok(dropdownService.getDropdownOptions("ELECTORAL_WARD", ward, wardId));
+    }
+
+    @GetMapping("/beats")
+    public ResponseEntity<List<DropdownOptionDto>> getBeatsByElectoralWard(
+            @RequestParam(value = "electoralWard", required = false) String electoralWard,
+            @RequestParam(value = "electoralWardId", required = false) Long electoralWardId) {
+        return ResponseEntity.ok(dropdownService.getDropdownOptions("BEAT", electoralWard, electoralWardId));
     }
 }

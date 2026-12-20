@@ -1,11 +1,10 @@
 package com.pcmc.bwg.service;
 
 import com.pcmc.bwg.dto.*;
-import com.pcmc.bwg.entity.Survey;
-import com.pcmc.bwg.entity.SurveyWasteVisit;
+import com.pcmc.bwg.entity.*;
 import com.pcmc.bwg.exception.ConflictException;
-import com.pcmc.bwg.repository.SurveyRepository;
-import com.pcmc.bwg.repository.SurveyWasteVisitRepository;
+import com.pcmc.bwg.repository.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -24,15 +23,35 @@ public class SurveyService {
     private final SurveyWasteVisitRepository wasteVisitRepository;
     private final QRCodeService qrCodeService;
     private final AdminBridgeClient adminBridgeClient;
+    private final AdminZoneRepository adminZoneRepository;
+    private final AdminAdministrativeWardRepository adminWardRepository;
+    private final AdminElectoralWardRepository adminElectoralWardRepository;
+    private final AdminBeatRepository adminBeatRepository;
 
     public SurveyService(SurveyRepository surveyRepository,
                          SurveyWasteVisitRepository wasteVisitRepository,
                          QRCodeService qrCodeService,
                          AdminBridgeClient adminBridgeClient) {
+        this(surveyRepository, wasteVisitRepository, qrCodeService, adminBridgeClient, null, null, null, null);
+    }
+
+    @Autowired
+    public SurveyService(SurveyRepository surveyRepository,
+                         SurveyWasteVisitRepository wasteVisitRepository,
+                         QRCodeService qrCodeService,
+                         AdminBridgeClient adminBridgeClient,
+                         AdminZoneRepository adminZoneRepository,
+                         AdminAdministrativeWardRepository adminWardRepository,
+                         AdminElectoralWardRepository adminElectoralWardRepository,
+                         AdminBeatRepository adminBeatRepository) {
         this.surveyRepository = surveyRepository;
         this.wasteVisitRepository = wasteVisitRepository;
         this.qrCodeService = qrCodeService;
         this.adminBridgeClient = adminBridgeClient;
+        this.adminZoneRepository = adminZoneRepository;
+        this.adminWardRepository = adminWardRepository;
+        this.adminElectoralWardRepository = adminElectoralWardRepository;
+        this.adminBeatRepository = adminBeatRepository;
     }
 
     @Transactional
@@ -57,15 +76,19 @@ public class SurveyService {
         String effectiveElectoralWard = req.getElectoralWard() != null
                 ? req.getElectoralWard()
                 : (existingOpt.isPresent() ? existingOpt.get().getElectoralWard() : null);
+        String effectiveBeat = req.getBeat() != null
+                ? req.getBeat()
+                : (existingOpt.isPresent() ? existingOpt.get().getBeat() : null);
 
         if (hasText(effectiveSocietyName) && hasText(effectiveZone) && hasText(effectiveWard)) {
             String excludeId = existingOpt.isPresent() ? surveyId : null;
             if (surveyRepository.existsDuplicateSociety(
-                    effectiveSocietyName, effectiveZone, effectiveWard, effectiveElectoralWard, excludeId)) {
+                    effectiveSocietyName, effectiveZone, effectiveWard, effectiveElectoralWard, effectiveBeat, excludeId)) {
                 throw new ConflictException(
                         "Duplicate entry: Society '" + effectiveSocietyName.trim() + "' already exists in "
                                 + effectiveZone.trim() + ", " + effectiveWard.trim()
-                                + (hasText(effectiveElectoralWard) ? ", " + effectiveElectoralWard.trim() : "") + ".");
+                                + (hasText(effectiveElectoralWard) ? ", " + effectiveElectoralWard.trim() : "")
+                                + (hasText(effectiveBeat) ? ", " + effectiveBeat.trim() : "") + ".");
             }
         }
 
@@ -77,6 +100,11 @@ public class SurveyService {
             if (req.getZone() != null) survey.setZone(req.getZone());
             if (req.getWard() != null) survey.setWard(req.getWard());
             if (req.getElectoralWard() != null) survey.setElectoralWard(req.getElectoralWard());
+            if (req.getBeat() != null) survey.setBeat(req.getBeat());
+            if (req.getZoneId() != null) survey.setZoneId(req.getZoneId());
+            if (req.getAdministrativeWardId() != null) survey.setAdministrativeWardId(req.getAdministrativeWardId());
+            if (req.getElectoralWardId() != null) survey.setElectoralWardId(req.getElectoralWardId());
+            if (req.getBeatId() != null) survey.setBeatId(req.getBeatId());
             if (req.getContactName() != null) survey.setContactName(req.getContactName());
             if (req.getContactDesignation() != null) survey.setContactDesignation(req.getContactDesignation());
             if (req.getContactMobile() != null) survey.setContactMobile(req.getContactMobile());
@@ -157,6 +185,11 @@ public class SurveyService {
                     .zone(req.getZone())
                     .ward(req.getWard())
                     .electoralWard(req.getElectoralWard())
+                    .beat(req.getBeat())
+                    .zoneId(req.getZoneId())
+                    .administrativeWardId(req.getAdministrativeWardId())
+                    .electoralWardId(req.getElectoralWardId())
+                    .beatId(req.getBeatId())
                     .contactName(req.getContactName())
                     .contactDesignation(req.getContactDesignation())
                     .contactMobile(req.getContactMobile())
@@ -269,6 +302,7 @@ public class SurveyService {
         }
         survey.setWasteVisits(visits);
         survey.recalculateAverages();
+        resolveLocationHierarchyIds(survey);
 
         Survey saved = surveyRepository.save(survey);
         adminBridgeClient.push(saved);
@@ -524,6 +558,11 @@ public class SurveyService {
                 .zone(s.getZone())
                 .ward(s.getWard())
                 .electoralWard(s.getElectoralWard())
+                .beat(s.getBeat())
+                .zoneId(s.getZoneId())
+                .administrativeWardId(s.getAdministrativeWardId())
+                .electoralWardId(s.getElectoralWardId())
+                .beatId(s.getBeatId())
                 .contactName(s.getContactName())
                 .contactDesignation(s.getContactDesignation())
                 .contactMobile(s.getContactMobile())
@@ -612,11 +651,45 @@ public class SurveyService {
     }
 
     @Transactional(readOnly = true)
-    public boolean isDuplicateSociety(String societyName, String zone, String ward, String electoralWard, String excludeId) {
+    public boolean isDuplicateSociety(String societyName, String zone, String ward, String electoralWard, String beat, String excludeId) {
         if (!hasText(societyName) || !hasText(zone) || !hasText(ward)) {
             return false;
         }
-        return surveyRepository.existsDuplicateSociety(societyName, zone, ward, electoralWard, excludeId);
+        return surveyRepository.existsDuplicateSociety(societyName, zone, ward, electoralWard, beat, excludeId);
+    }
+
+    private void resolveLocationHierarchyIds(Survey survey) {
+        if (survey.getZoneId() == null && adminZoneRepository != null && hasText(survey.getZone())) {
+            adminZoneRepository.findByNameIgnoreCaseAndStatus(survey.getZone().trim(), "ACTIVE")
+                    .ifPresent(z -> survey.setZoneId(z.getId()));
+        }
+        if (survey.getAdministrativeWardId() == null && adminWardRepository != null && hasText(survey.getWard())) {
+            if (survey.getZoneId() != null) {
+                adminWardRepository.findByParentIdAndNameIgnoreCaseAndStatus(survey.getZoneId(), survey.getWard().trim(), "ACTIVE")
+                        .ifPresent(w -> survey.setAdministrativeWardId(w.getId()));
+            } else {
+                adminWardRepository.findByNameIgnoreCaseAndStatus(survey.getWard().trim(), "ACTIVE")
+                        .ifPresent(w -> survey.setAdministrativeWardId(w.getId()));
+            }
+        }
+        if (survey.getElectoralWardId() == null && adminElectoralWardRepository != null && hasText(survey.getElectoralWard())) {
+            if (survey.getAdministrativeWardId() != null) {
+                adminElectoralWardRepository.findByParentIdAndNameIgnoreCaseAndStatus(survey.getAdministrativeWardId(), survey.getElectoralWard().trim(), "ACTIVE")
+                        .ifPresent(ew -> survey.setElectoralWardId(ew.getId()));
+            } else {
+                adminElectoralWardRepository.findByNameIgnoreCaseAndStatus(survey.getElectoralWard().trim(), "ACTIVE")
+                        .ifPresent(ew -> survey.setElectoralWardId(ew.getId()));
+            }
+        }
+        if (survey.getBeatId() == null && adminBeatRepository != null && hasText(survey.getBeat())) {
+            if (survey.getElectoralWardId() != null) {
+                adminBeatRepository.findByParentIdAndNameIgnoreCaseAndStatus(survey.getElectoralWardId(), survey.getBeat().trim(), "ACTIVE")
+                        .ifPresent(b -> survey.setBeatId(b.getId()));
+            } else {
+                adminBeatRepository.findByNameIgnoreCaseAndStatus(survey.getBeat().trim(), "ACTIVE")
+                        .ifPresent(b -> survey.setBeatId(b.getId()));
+            }
+        }
     }
 
     private boolean hasText(String value) {

@@ -14,6 +14,11 @@ public class SurveyResponseDto {
     private String zone;
     private String ward;
     private String electoralWard;
+    private String beat;
+    private Long zoneId;
+    private Long administrativeWardId;
+    private Long electoralWardId;
+    private Long beatId;
 
     private String contactName;
     private String contactDesignation;
@@ -141,6 +146,21 @@ public class SurveyResponseDto {
 
     public String getElectoralWard() { return electoralWard; }
     public void setElectoralWard(String electoralWard) { this.electoralWard = electoralWard; }
+
+    public String getBeat() { return beat; }
+    public void setBeat(String beat) { this.beat = beat; }
+
+    public Long getZoneId() { return zoneId; }
+    public void setZoneId(Long zoneId) { this.zoneId = zoneId; }
+
+    public Long getAdministrativeWardId() { return administrativeWardId; }
+    public void setAdministrativeWardId(Long administrativeWardId) { this.administrativeWardId = administrativeWardId; }
+
+    public Long getElectoralWardId() { return electoralWardId; }
+    public void setElectoralWardId(Long electoralWardId) { this.electoralWardId = electoralWardId; }
+
+    public Long getBeatId() { return beatId; }
+    public void setBeatId(Long beatId) { this.beatId = beatId; }
 
     public String getContactName() { return contactName; }
     public void setContactName(String contactName) { this.contactName = contactName; }
@@ -408,6 +428,11 @@ public class SurveyResponseDto {
         public Builder zone(String zone) { dto.setZone(zone); return this; }
         public Builder ward(String ward) { dto.setWard(ward); return this; }
         public Builder electoralWard(String electoralWard) { dto.setElectoralWard(electoralWard); return this; }
+        public Builder beat(String beat) { dto.setBeat(beat); return this; }
+        public Builder zoneId(Long zoneId) { dto.setZoneId(zoneId); return this; }
+        public Builder administrativeWardId(Long administrativeWardId) { dto.setAdministrativeWardId(administrativeWardId); return this; }
+        public Builder electoralWardId(Long electoralWardId) { dto.setElectoralWardId(electoralWardId); return this; }
+        public Builder beatId(Long beatId) { dto.setBeatId(beatId); return this; }
         public Builder contactName(String contactName) { dto.setContactName(contactName); return this; }
         public Builder contactDesignation(String contactDesignation) { dto.setContactDesignation(contactDesignation); return this; }
         public Builder contactMobile(String contactMobile) { dto.setContactMobile(contactMobile); return this; }
