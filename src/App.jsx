@@ -16,6 +16,7 @@ import {
 } from './services/masterService';
 
 const Login = lazy(() => import('./pages/Login/Login'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword/ForgotPassword'));
 const OfficerLogin = lazy(() => import('./pages/OfficerLogin/OfficerLogin'));
 const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'));
 const UsersAgencies = lazy(() => import('./pages/UsersAgencies/UsersAgencies'));
@@ -52,6 +53,7 @@ function App() {
     <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/officer/login" element={<OfficerLogin />} />
         <Route path="/onboarding/:userId" element={<OnboardingPage />} />
 

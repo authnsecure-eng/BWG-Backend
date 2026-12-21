@@ -35,6 +35,30 @@ async function loginOfficer(mobileNo, password, { rememberMe = false } = {}) {
   return result;
 }
 
+function sendAdminForgotPasswordOtp(fullName, email, mobileNo) {
+  return apiRequest('/api/auth/admin/forgot-password/send-otp', {
+    method: 'POST',
+    auth: false,
+    body: { fullName, email, mobileNo },
+  });
+}
+
+function resendAdminForgotPasswordOtp(mobileNo) {
+  return apiRequest('/api/auth/admin/forgot-password/resend-otp', {
+    method: 'POST',
+    auth: false,
+    body: { mobileNo },
+  });
+}
+
+function resetAdminPassword(mobileNo, otp, newPassword, confirmPassword) {
+  return apiRequest('/api/auth/admin/forgot-password/reset', {
+    method: 'POST',
+    auth: false,
+    body: { mobileNo, otp, newPassword, confirmPassword },
+  });
+}
+
 function logout() {
   sessionStorage.removeItem(AUTH_STORAGE_KEY);
   localStorage.removeItem(AUTH_STORAGE_KEY);
@@ -71,6 +95,9 @@ function getCurrentUser() {
 const authService = {
   loginAdmin,
   loginOfficer,
+  sendAdminForgotPasswordOtp,
+  resendAdminForgotPasswordOtp,
+  resetAdminPassword,
   logout,
   isAuthenticated,
   getToken,

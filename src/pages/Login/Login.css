@@ -215,10 +215,20 @@
   color: var(--color-teal);
   font-weight: 600;
   text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
 }
 
 .login-card__forgot:hover {
   text-decoration: underline;
+}
+
+.login-card__forgot:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
 }
 
 .login-card__switch {
@@ -226,6 +236,16 @@
   font-size: 0.85rem;
   color: var(--color-text-muted);
   text-align: center;
+}
+
+.login-card__form-success {
+  margin: -0.4rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: rgba(0, 121, 107, 0.08);
+  color: var(--color-teal-dark, var(--color-teal));
+  font-size: 0.85rem;
+  text-align: left;
 }
 
 .login-card__switch a {

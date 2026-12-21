@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
 import { ApiError } from '../../services/apiClient';
 import AuthShell from '../../components/AuthShell';
@@ -136,9 +136,9 @@ function Login() {
             />
             <span>Remember me</span>
           </label>
-          <a className="login-card__forgot" href="#forgot-password">
+          <Link className="login-card__forgot" to="/forgot-password">
             Forgot Password?
-          </a>
+          </Link>
         </div>
 
         <Button type="submit" icon={LoginArrowIcon} isLoading={isSubmitting} fullWidth>
