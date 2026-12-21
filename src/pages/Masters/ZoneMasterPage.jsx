@@ -41,12 +41,10 @@ function ZoneFormModal({ zone, onClose, onSaved }) {
     setError('');
     setIsSubmitting(true);
     try {
-      if (isEdit) {
-        await zoneService.update(zone.id, trimmed);
-      } else {
-        await zoneService.create(trimmed);
-      }
-      onSaved();
+      const saved = isEdit
+        ? await zoneService.update(zone.id, trimmed)
+        : await zoneService.create(trimmed);
+      onSaved(saved);
     } catch (err) {
       setFormError(errorMessage(err, 'Unable to reach the server. Please try again.'));
       setIsSubmitting(false);
@@ -170,7 +168,7 @@ function ZoneMasterPage() {
     try {
       await zoneService.remove(zone.id);
       setDeleting(null);
-      load();
+      setZones((current) => current.filter((z) => z.id !== zone.id));
     } catch (err) {
       setActionError(errorMessage(err, 'Failed to delete this zone.'));
     } finally {
@@ -275,9 +273,14 @@ function ZoneMasterPage() {
         <ZoneFormModal
           zone={editing.id ? editing : null}
           onClose={() => setEditing(null)}
-          onSaved={() => {
+          onSaved={(saved) => {
             setEditing(null);
-            load();
+            setZones((current) => {
+              const exists = current.some((z) => z.id === saved.id);
+              return exists
+                ? current.map((z) => (z.id === saved.id ? saved : z))
+                : [...current, saved];
+            });
           }}
         />
       )}
