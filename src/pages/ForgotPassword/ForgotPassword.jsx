@@ -35,6 +35,7 @@ function ForgotPassword() {
   const [mobileNo, setMobileNo] = useState('');
 
   const [otp, setOtp] = useState('');
+  const [devOtp, setDevOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -92,8 +93,9 @@ function ForgotPassword() {
     submissionInFlight.current = true;
     setIsSubmitting(true);
     try {
-      await authService.sendAdminForgotPasswordOtp(fullName.trim(), email.trim(), mobileNo.trim());
+      const response = await authService.sendAdminForgotPasswordOtp(fullName.trim(), email.trim(), mobileNo.trim());
       setInfoMessage(`OTP sent to ${mobileNo.trim()}.`);
+      setDevOtp(response?.devOtp ?? '');
       setStep('reset');
     } catch (error) {
       setFormError(genericErrorMessage(error));
@@ -109,8 +111,9 @@ function ForgotPassword() {
     setInfoMessage('');
     setIsResending(true);
     try {
-      await authService.resendAdminForgotPasswordOtp(mobileNo.trim());
+      const response = await authService.resendAdminForgotPasswordOtp(mobileNo.trim());
       setInfoMessage(`OTP resent to ${mobileNo.trim()}.`);
+      setDevOtp(response?.devOtp ?? '');
     } catch (error) {
       setFormError(genericErrorMessage(error));
     } finally {
@@ -221,6 +224,9 @@ function ForgotPassword() {
           />
 
           {infoMessage && <p className="login-card__form-success">{infoMessage}</p>}
+          {devOtp && (
+            <p className="login-card__form-success">Test OTP: {devOtp}</p>
+          )}
           {formError && (
             <p className="login-card__form-error" role="alert">
               {formError}
