@@ -60,8 +60,8 @@ function BeatEditModal({ beat, zones, wards, electoralWards, wardIdOfEw, zoneIdO
 
     setIsSubmitting(true);
     try {
-      await beatService.update(beat.id, Number(ewId), name.trim());
-      onSaved();
+      const saved = await beatService.update(beat.id, Number(ewId), name.trim());
+      onSaved(saved);
     } catch (err) {
       setFormError(errorMessage(err, 'Unable to reach the server. Please try again.'));
       setIsSubmitting(false);
@@ -296,9 +296,9 @@ function BeatMasterPage() {
 
     setIsAdding(true);
     try {
-      await beatService.create(Number(addEwId), addName.trim());
+      const saved = await beatService.create(Number(addEwId), addName.trim());
       setAddName('');
-      load();
+      setBeats((current) => [...current, saved]);
     } catch (err) {
       setAddFormError(errorMessage(err, 'Failed to create beat.'));
     } finally {
@@ -312,7 +312,7 @@ function BeatMasterPage() {
     try {
       await beatService.remove(beat.id);
       setDeleting(null);
-      load();
+      setBeats((current) => current.filter((b) => b.id !== beat.id));
     } catch (err) {
       setActionError(errorMessage(err, 'Failed to delete this beat.'));
     } finally {
@@ -529,9 +529,9 @@ function BeatMasterPage() {
           wardIdOfEw={wardIdOfEw}
           zoneIdOfWard={zoneIdOfWard}
           onClose={() => setEditing(null)}
-          onSaved={() => {
+          onSaved={(saved) => {
             setEditing(null);
-            load();
+            setBeats((current) => current.map((b) => (b.id === saved.id ? saved : b)));
           }}
         />
       )}

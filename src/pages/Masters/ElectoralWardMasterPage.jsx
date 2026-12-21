@@ -36,8 +36,8 @@ function ElectoralWardEditModal({ ew, wards, onClose, onSaved }) {
 
     setIsSubmitting(true);
     try {
-      await electoralWardService.update(ew.id, Number(wardId), name.trim());
-      onSaved();
+      const saved = await electoralWardService.update(ew.id, Number(wardId), name.trim());
+      onSaved(saved);
     } catch (err) {
       setFormError(errorMessage(err, 'Unable to reach the server. Please try again.'));
       setIsSubmitting(false);
@@ -201,9 +201,9 @@ function ElectoralWardMasterPage() {
     }
     setIsAdding(true);
     try {
-      await electoralWardService.create(Number(addWardId), addName.trim());
+      const saved = await electoralWardService.create(Number(addWardId), addName.trim());
       setAddName('');
-      load();
+      setElectoralWards((current) => [...current, saved]);
     } catch (err) {
       setAddError(errorMessage(err, 'Failed to create electoral ward.'));
     } finally {
@@ -217,7 +217,7 @@ function ElectoralWardMasterPage() {
     try {
       await electoralWardService.remove(ew.id);
       setDeleting(null);
-      load();
+      setElectoralWards((current) => current.filter((e) => e.id !== ew.id));
     } catch (err) {
       setActionError(errorMessage(err, 'Failed to delete this electoral ward.'));
     } finally {
@@ -377,9 +377,9 @@ function ElectoralWardMasterPage() {
           ew={editing}
           wards={wards}
           onClose={() => setEditing(null)}
-          onSaved={() => {
+          onSaved={(saved) => {
             setEditing(null);
-            load();
+            setElectoralWards((current) => current.map((e) => (e.id === saved.id ? saved : e)));
           }}
         />
       )}

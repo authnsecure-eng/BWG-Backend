@@ -38,12 +38,10 @@ function WardFormModal({ ward, zones, onClose, onSaved }) {
 
     setIsSubmitting(true);
     try {
-      if (isEdit) {
-        await administrativeWardService.update(ward.id, Number(zoneId), name.trim());
-      } else {
-        await administrativeWardService.create(Number(zoneId), name.trim());
-      }
-      onSaved();
+      const saved = isEdit
+        ? await administrativeWardService.update(ward.id, Number(zoneId), name.trim())
+        : await administrativeWardService.create(Number(zoneId), name.trim());
+      onSaved(saved);
     } catch (err) {
       setFormError(errorMessage(err, 'Unable to reach the server. Please try again.'));
       setIsSubmitting(false);
@@ -193,7 +191,7 @@ function AdministrativeWardMasterPage() {
     try {
       await administrativeWardService.remove(ward.id);
       setDeleting(null);
-      load();
+      setWards((current) => current.filter((w) => w.id !== ward.id));
     } catch (err) {
       setActionError(errorMessage(err, 'Failed to delete this administrative ward.'));
     } finally {
@@ -315,9 +313,14 @@ function AdministrativeWardMasterPage() {
           ward={editing.id ? editing : null}
           zones={zones}
           onClose={() => setEditing(null)}
-          onSaved={() => {
+          onSaved={(saved) => {
             setEditing(null);
-            load();
+            setWards((current) => {
+              const exists = current.some((w) => w.id === saved.id);
+              return exists
+                ? current.map((w) => (w.id === saved.id ? saved : w))
+                : [...current, saved];
+            });
           }}
         />
       )}
