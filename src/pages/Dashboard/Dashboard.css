@@ -63,7 +63,7 @@
 }
 
 /* ---------- KPI cards (Total Registered BWGs / Pending Approvals /
-   Active Zones-Wards / Empanelled Agencies) ---------- */
+   Active Zones-Wards / Agencies) ---------- */
 
 .dashboard__kpi-grid {
   display: grid;

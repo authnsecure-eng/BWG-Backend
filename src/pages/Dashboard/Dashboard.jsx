@@ -34,6 +34,7 @@ function Dashboard() {
   const [zoneCount, setZoneCount] = useState(0);
   const [wardCount, setWardCount] = useState(0);
   const [agencyCount, setAgencyCount] = useState(0);
+  const [activeAgencyCount, setActiveAgencyCount] = useState(0);
   const [recentRows, setRecentRows] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -65,7 +66,11 @@ function Dashboard() {
       });
       setZoneCount((zones ?? []).length);
       setWardCount((wards ?? []).length);
-      setAgencyCount((agencies ?? []).filter((agency) => (agency.status ?? 'Active') === 'Active').length);
+      const agencyList = agencies ?? [];
+      setAgencyCount(agencyList.length);
+      setActiveAgencyCount(
+        agencyList.filter((agency) => (agency.status ?? 'Active') === 'Active').length,
+      );
       setRecentRows(recent?.content ?? []);
       setError('');
     } catch (err) {
@@ -106,9 +111,9 @@ function Dashboard() {
     {
       icon: UsersIcon,
       iconVariant: 'green',
-      title: 'Empanelled Agencies',
-      value: agencyCount.toLocaleString('en-IN'),
-      meta: 'Contractors active',
+      title: 'Agencies',
+      value: activeAgencyCount.toLocaleString('en-IN'),
+      meta: `${activeAgencyCount} of ${agencyCount} active`,
     },
   ];
 
