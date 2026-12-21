@@ -18,6 +18,7 @@ import {
 const Login = lazy(() => import('./pages/Login/Login'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword/ForgotPassword'));
 const OfficerLogin = lazy(() => import('./pages/OfficerLogin/OfficerLogin'));
+const OfficerForgotPassword = lazy(() => import('./pages/OfficerForgotPassword/OfficerForgotPassword'));
 const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'));
 const UsersAgencies = lazy(() => import('./pages/UsersAgencies/UsersAgencies'));
 const Reports = lazy(() => import('./pages/Reports/Reports'));
@@ -55,6 +56,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/officer/login" element={<OfficerLogin />} />
+        <Route path="/officer/forgot-password" element={<OfficerForgotPassword />} />
         <Route path="/onboarding/:userId" element={<OnboardingPage />} />
 
         <Route path="/dashboard" element={admin(<Dashboard />)} />

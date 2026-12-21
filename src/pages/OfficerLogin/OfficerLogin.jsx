@@ -138,6 +138,9 @@ function OfficerLogin() {
             />
             <span>Remember me</span>
           </label>
+          <Link className="login-card__forgot" to="/officer/forgot-password">
+            Forgot Password?
+          </Link>
         </div>
 
         <Button type="submit" icon={LoginArrowIcon} isLoading={isSubmitting} fullWidth>

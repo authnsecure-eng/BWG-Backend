@@ -59,6 +59,30 @@ function resetAdminPassword(mobileNo, otp, newPassword, confirmPassword) {
   });
 }
 
+function sendOfficerForgotPasswordOtp(fullName, email, mobileNo) {
+  return apiRequest('/api/auth/user/forgot-password/send-otp', {
+    method: 'POST',
+    auth: false,
+    body: { fullName, email, mobileNo },
+  });
+}
+
+function resendOfficerForgotPasswordOtp(mobileNo) {
+  return apiRequest('/api/auth/user/forgot-password/resend-otp', {
+    method: 'POST',
+    auth: false,
+    body: { mobileNo },
+  });
+}
+
+function resetOfficerPassword(mobileNo, otp, newPassword, confirmPassword) {
+  return apiRequest('/api/auth/user/forgot-password/reset', {
+    method: 'POST',
+    auth: false,
+    body: { mobileNo, otp, newPassword, confirmPassword },
+  });
+}
+
 function logout() {
   sessionStorage.removeItem(AUTH_STORAGE_KEY);
   localStorage.removeItem(AUTH_STORAGE_KEY);
@@ -98,6 +122,9 @@ const authService = {
   sendAdminForgotPasswordOtp,
   resendAdminForgotPasswordOtp,
   resetAdminPassword,
+  sendOfficerForgotPasswordOtp,
+  resendOfficerForgotPasswordOtp,
+  resetOfficerPassword,
   logout,
   isAuthenticated,
   getToken,
