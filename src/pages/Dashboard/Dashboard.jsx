@@ -69,7 +69,7 @@ function Dashboard() {
       const agencyList = agencies ?? [];
       setAgencyCount(agencyList.length);
       setActiveAgencyCount(
-        agencyList.filter((agency) => (agency.status ?? 'Active') === 'Active').length,
+        agencyList.filter((agency) => (agency.status ?? 'ACTIVE') === 'ACTIVE').length,
       );
       setRecentRows(recent?.content ?? []);
       setError('');
