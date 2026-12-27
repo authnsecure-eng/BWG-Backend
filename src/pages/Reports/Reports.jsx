@@ -190,6 +190,16 @@ function Reports() {
       render: (row) => <StatusBadge status={row.status} />,
     },
     {
+      key: 'visitStatus',
+      label: 'Visit Status',
+      render: (row) =>
+        row.visitStatus ? (
+          <StatusBadge status={row.visitStatus[0].toUpperCase() + row.visitStatus.slice(1)} />
+        ) : (
+          <span className="data-table__muted">—</span>
+        ),
+    },
+    {
       key: 'view',
       label: 'View',
       render: (row) => (

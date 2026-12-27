@@ -163,6 +163,9 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
         <>
           <div className="detail-status-bar">
             <StatusBadge status={survey.status} />
+            {survey.visitStatus && (
+              <StatusBadge status={survey.visitStatus[0].toUpperCase() + survey.visitStatus.slice(1)} />
+            )}
             <div className="detail-status-bar__controls">
               <select value={statusChoice} onChange={(event) => setStatusChoice(event.target.value)}>
                 {STATUS_OPTIONS.map((option) => (
@@ -191,6 +194,10 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
             <Section title="Application Details">
               <Field label="Application No" value={formatValue(survey.applicationNo)} />
               <Field label="Status" value={formatValue(survey.status)} />
+              <Field
+                label="Visit Status"
+                value={survey.visitStatus ? survey.visitStatus[0].toUpperCase() + survey.visitStatus.slice(1) : '—'}
+              />
               <Field label="Category" value={formatValue(survey.category)} />
               <Field label="Survey Officer" value={formatValue(survey.surveyOfficerName)} />
               <Field label="Submitted Date" value={formatDateTime(survey.submittedAt)} />
