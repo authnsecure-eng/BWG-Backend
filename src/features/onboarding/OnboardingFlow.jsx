@@ -118,14 +118,17 @@ function OnboardingFlow({ mobileNo, initialMobileVerified = false, onComplete })
           </p>
 
           {otpStage !== 'sent' ? (
-            <VerifyButton
-              style={{ marginTop: 0 }}
-              onClick={handleSendOtp}
-              isLoading={otpStage === 'sending'}
-              loadingText="Sending…"
-            >
-              Send OTP
-            </VerifyButton>
+            <>
+              <VerifyButton
+                style={{ marginTop: 0 }}
+                onClick={handleSendOtp}
+                isLoading={otpStage === 'sending'}
+                loadingText="Sending…"
+              >
+                Send OTP
+              </VerifyButton>
+              {otpError && <p className="otp-panel__error">{otpError}</p>}
+            </>
           ) : (
             <form onSubmit={handleVerifyOtp} className="otp-panel" style={{ marginTop: 0 }}>
               <div className="otp-panel__field">
