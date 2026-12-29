@@ -14,10 +14,28 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 1rem;
   margin-bottom: 1.25rem;
   padding-bottom: 1.25rem;
   border-bottom: 1px solid var(--color-border);
+}
+
+.detail-status-bar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.detail-status-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.detail-status-chip__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
 }
 
 .detail-status-bar__controls {
@@ -36,6 +54,103 @@
   font-size: 0.85rem;
 }
 
+/* ---------- Quick navigation ---------- */
+
+.detail-quicknav {
+  position: sticky;
+  top: -1.5rem;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 -1.5rem 1.5rem;
+  padding: 0.85rem 1.5rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.detail-quicknav__link {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--color-page-bg);
+  color: var(--color-text-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.detail-quicknav__link:hover {
+  border-color: var(--color-teal);
+  color: var(--color-teal-dark);
+}
+
+/* ---------- Grouped sections ---------- */
+
+.detail-groups {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-group {
+  margin-bottom: 1.85rem;
+  scroll-margin-top: 4.5rem;
+}
+
+.detail-group:last-child {
+  margin-bottom: 0;
+}
+
+.detail-group__title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.85rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text-heading);
+}
+
+.detail-group__title::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--group-accent, var(--color-navy));
+}
+
+.detail-group__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.detail-group--navy {
+  --group-accent: var(--color-navy);
+}
+
+.detail-group--navy2 {
+  --group-accent: var(--color-navy-2);
+}
+
+.detail-group--teal {
+  --group-accent: var(--color-teal);
+}
+
+.detail-group--green {
+  --group-accent: var(--color-green);
+}
+
+.detail-group--saffron {
+  --group-accent: var(--color-saffron);
+}
+
+.detail-group .detail-section {
+  border-left: 3px solid var(--group-accent, var(--color-border));
+}
+
 .detail-section {
   background: var(--color-page-bg);
   border: 1px solid var(--color-border);
@@ -48,6 +163,16 @@
   font-size: 0.92rem;
   font-weight: 800;
   color: var(--color-text-heading);
+}
+
+/* Read-only detail fields reuse FormInput's .form-field markup, but the
+   green label works against a live editable form, not a dense read-only
+   view — quiet it down so the value (the actual content) carries the
+   weight instead of the label. */
+.detail-section .form-field__label {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: 0.78rem;
 }
 
 .detail-photo-grid {
@@ -82,6 +207,7 @@
   background: var(--color-surface);
   overflow: hidden;
   color: var(--color-text-muted);
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .detail-photo-tile__preview img {
@@ -103,11 +229,14 @@
 }
 
 .detail-photo-tile:hover .detail-photo-tile__preview {
-  border-color: var(--color-green);
+  border-color: var(--color-teal);
+  box-shadow: 0 10px 20px -12px rgba(15, 125, 110, 0.45);
+  transform: translateY(-2px);
 }
 
 .detail-photo-tile--empty .detail-photo-tile__preview {
   color: var(--color-text-placeholder);
+  border-style: dashed;
 }
 
 .detail-photo-tile__status {
@@ -129,22 +258,92 @@
   object-fit: contain;
 }
 
+/* ---------- Day-wise waste visits ---------- */
+
 .detail-waste-visits {
   display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
 }
 
-.detail-waste-visit {
+.detail-visit-card {
+  flex: 0 0 auto;
+  width: 9.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  padding: 0.85rem 1rem;
+  padding: 0.85rem 0.9rem;
 }
 
-.detail-waste-visit__title {
-  margin: 0 0 0.75rem;
-  font-size: 0.85rem;
+.detail-visit-card__day {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.detail-visit-card__day-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-teal-light);
+  color: var(--color-teal-dark);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.detail-visit-card__date {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.detail-visit-card__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 0.6rem;
+}
+
+.detail-visit-stat__label {
+  display: block;
+  font-size: 0.66rem;
+  color: var(--color-text-muted);
+}
+
+.detail-visit-stat__value {
+  display: block;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--color-teal);
+  color: var(--color-text-heading);
+}
+
+.detail-visit-card__completed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.detail-visit-card__completed::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-text-placeholder);
+}
+
+.detail-visit-card__completed--yes {
+  color: var(--color-green);
+}
+
+.detail-visit-card__completed--yes::before {
+  background: var(--color-green);
 }

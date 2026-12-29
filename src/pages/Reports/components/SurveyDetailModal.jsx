@@ -64,6 +64,15 @@ function Section({ title, bodyClassName = 'form-grid', children }) {
   );
 }
 
+function Group({ id, title, tone = 'navy', children }) {
+  return (
+    <div className={`detail-group detail-group--${tone}`} id={id}>
+      <h3 className="detail-group__title">{title}</h3>
+      <div className="detail-group__body">{children}</div>
+    </div>
+  );
+}
+
 function PhotoField({ label, path, onOpen }) {
   const [imgFailed, setImgFailed] = useState(false);
   const url = path ? resolveApiUrl(path) : null;
@@ -162,10 +171,18 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
       {!isLoading && !error && survey && (
         <>
           <div className="detail-status-bar">
-            <StatusBadge status={survey.status} />
-            {survey.visitStatus && (
-              <StatusBadge status={survey.visitStatus[0].toUpperCase() + survey.visitStatus.slice(1)} />
-            )}
+            <div className="detail-status-bar__chips">
+              <div className="detail-status-chip">
+                <span className="detail-status-chip__label">Application status</span>
+                <StatusBadge status={survey.status} />
+              </div>
+              {survey.visitStatus && (
+                <div className="detail-status-chip">
+                  <span className="detail-status-chip__label">Field visit status</span>
+                  <StatusBadge status={survey.visitStatus[0].toUpperCase() + survey.visitStatus.slice(1)} />
+                </div>
+              )}
+            </div>
             <div className="detail-status-bar__controls">
               <select value={statusChoice} onChange={(event) => setStatusChoice(event.target.value)}>
                 {STATUS_OPTIONS.map((option) => (
@@ -190,7 +207,21 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
             </p>
           )}
 
-          <div className="form-grid">
+          <nav className="detail-quicknav" aria-label="Jump to section">
+            <a href="#group-overview" className="detail-quicknav__link">Overview</a>
+            <a href="#group-waste" className="detail-quicknav__link">Waste & Infrastructure</a>
+            <a href="#group-compliance" className="detail-quicknav__link">Compliance</a>
+            <a href="#group-location" className="detail-quicknav__link">Location & Photos</a>
+            {survey.mobileSurveyId && (
+              <>
+                <a href="#group-mobile" className="detail-quicknav__link">Mobile Survey</a>
+                <a href="#group-verification" className="detail-quicknav__link">Field Verification</a>
+              </>
+            )}
+          </nav>
+
+          <div className="detail-groups">
+            <Group id="group-overview" title="Overview" tone="navy">
             <Section title="Application Details">
               <Field label="Application No" value={formatValue(survey.applicationNo)} />
               <Field label="Status" value={formatValue(survey.status)} />
@@ -240,7 +271,9 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               <Field label="Year Established" value={formatValue(survey.yearEstablished)} />
               <FullWidthField label="Full Address" value={formatValue(survey.fullAddress)} />
             </Section>
+            </Group>
 
+            <Group id="group-waste" title="Waste & Infrastructure" tone="teal">
             <Section title="Infrastructure">
               <Field label="Plot Area (sq.m)" value={formatValue(survey.plotAreaSqM)} />
               <Field label="Built-up Area (sq.m)" value={formatValue(survey.builtUpAreaSqM)} />
@@ -275,7 +308,9 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               <Field label="Processing Actual (kg/day)" value={formatValue(survey.processingActualKgDay)} />
               <Field label="Product End Usage" value={formatValue(survey.productEndUsage)} />
             </Section>
+            </Group>
 
+            <Group id="group-compliance" title="Compliance & Declarations" tone="green">
             <Section title="EBWGR">
               <Field label="EBWGR Required" value={formatBoolean(survey.ebwgrRequired)} />
               <Field label="Certificate No" value={formatValue(survey.ebwgrCertificateNo)} />
@@ -295,7 +330,9 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               <Field label="SWM Rules Accepted" value={formatBoolean(survey.acceptanceSwmRules)} />
               <Field label="Inspection Consent" value={formatBoolean(survey.acceptanceInspectionConsent)} />
             </Section>
+            </Group>
 
+            <Group id="group-location" title="Location & Photos" tone="saffron">
             <Section title="Location">
               <Field label="Latitude" value={formatValue(survey.latitude)} />
               <Field label="Longitude" value={formatValue(survey.longitude)} />
@@ -317,9 +354,11 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               <PhotoField label="Site Overall Photo" path={survey.siteOverallPhotoPath} onOpen={setOpenPhoto} />
               <PhotoField label="Waste Handling Photo" path={survey.wasteHandlingPhotoPath} onOpen={setOpenPhoto} />
             </Section>
+            </Group>
 
             {survey.mobileSurveyId && (
               <>
+                <Group id="group-mobile" title="Mobile Survey Details" tone="navy2">
                 <Section title="Mobile Submission">
                   <Field label="Mobile Survey ID" value={formatValue(survey.mobileSurveyId)} />
                   <Field label="Zone (as submitted)" value={formatValue(survey.zoneNameSnapshot)} />
@@ -364,7 +403,9 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
                     <FullWidthField label="Remarks" value={formatValue(survey.biogasRemarks)} />
                   </Section>
                 )}
+                </Group>
 
+                <Group id="group-verification" title="Field Verification" tone="saffron">
                 <Section title="Geofence">
                   <Field label="Latitude" value={formatValue(survey.geofenceLatitude)} />
                   <Field label="Longitude" value={formatValue(survey.geofenceLongitude)} />
@@ -408,22 +449,43 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
                 {survey.wasteVisits && survey.wasteVisits.length > 0 && (
                   <Section title="Day-wise Waste Visits" bodyClassName="detail-waste-visits">
                     {survey.wasteVisits.map((visit) => (
-                      <div className="detail-waste-visit" key={visit.dayNumber}>
-                        <p className="detail-waste-visit__title">
-                          Day {visit.dayNumber}
-                          {visit.visitDate ? ` — ${formatDate(visit.visitDate)}` : ''}
-                        </p>
-                        <div className="form-grid">
-                          <Field label="Wet Waste (kg)" value={formatValue(visit.wetWasteKg)} />
-                          <Field label="Dry Waste (kg)" value={formatValue(visit.dryWasteKg)} />
-                          <Field label="Garden Waste (kg)" value={formatValue(visit.gardenWasteKg)} />
-                          <Field label="Total Waste (kg)" value={formatValue(visit.totalWasteKg)} />
-                          <Field label="Completed" value={formatBoolean(visit.isCompleted)} />
+                      <div className="detail-visit-card" key={visit.dayNumber}>
+                        <div className="detail-visit-card__day">
+                          <span className="detail-visit-card__day-badge">{visit.dayNumber}</span>
+                          <span className="detail-visit-card__date">
+                            {visit.visitDate ? formatDate(visit.visitDate) : 'No date'}
+                          </span>
                         </div>
+                        <div className="detail-visit-card__stats">
+                          <div>
+                            <span className="detail-visit-stat__label">Wet</span>
+                            <span className="detail-visit-stat__value">{formatValue(visit.wetWasteKg)} kg</span>
+                          </div>
+                          <div>
+                            <span className="detail-visit-stat__label">Dry</span>
+                            <span className="detail-visit-stat__value">{formatValue(visit.dryWasteKg)} kg</span>
+                          </div>
+                          <div>
+                            <span className="detail-visit-stat__label">Garden</span>
+                            <span className="detail-visit-stat__value">{formatValue(visit.gardenWasteKg)} kg</span>
+                          </div>
+                          <div>
+                            <span className="detail-visit-stat__label">Total</span>
+                            <span className="detail-visit-stat__value">{formatValue(visit.totalWasteKg)} kg</span>
+                          </div>
+                        </div>
+                        <span
+                          className={`detail-visit-card__completed${
+                            visit.isCompleted ? ' detail-visit-card__completed--yes' : ''
+                          }`}
+                        >
+                          {visit.isCompleted ? 'Completed' : 'Pending'}
+                        </span>
                       </div>
                     ))}
                   </Section>
                 )}
+                </Group>
               </>
             )}
           </div>
