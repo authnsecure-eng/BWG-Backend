@@ -1,4 +1,5 @@
 import { TableEmpty } from '../../../components/TableStatus';
+import './ReportTable.css';
 
 function ReportTable({ columns, rows, rowKey = 'id' }) {
   if (rows.length === 0) {
@@ -6,7 +7,7 @@ function ReportTable({ columns, rows, rowKey = 'id' }) {
   }
 
   return (
-    <div className="data-table-wrap">
+    <div className="data-table-wrap reports-table">
       <table className="data-table">
         <thead>
           <tr>

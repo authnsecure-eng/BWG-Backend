@@ -161,7 +161,7 @@ function Reports() {
   }
 
   const columns = [
-    { key: 'applicationNo', label: 'BWG ID / Application No' },
+    { key: 'applicationNo', label: 'Application No' },
     {
       key: 'bwgName',
       label: 'BWG Name',

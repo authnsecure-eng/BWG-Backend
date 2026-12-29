@@ -1,0 +1,15 @@
+/* 10 columns is a lot for one table - the shared .data-table__truncate's
+   16rem max-width (meant for tables with far fewer columns, e.g.
+   UsersAgencies) pushes this one well past typical screen width, forcing a
+   long horizontal scroll just to reach the Status/View columns. Scoped to
+   .reports-table only, so other tables sharing these class names elsewhere
+   in the app keep their normal width. */
+.reports-table .data-table__truncate {
+  max-width: 8.5rem;
+}
+
+.reports-table .data-table th,
+.reports-table .data-table td {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
