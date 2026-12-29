@@ -180,41 +180,41 @@ public class DropdownService {
                 .collect(Collectors.toList());
     }
 
-    private volatile Map<String, List<DropdownOptionDto>> cachedAllDropdowns;
-    private volatile long cacheExpiresAtMs = 0L;
+    private volatile Map<String, List<DropdownOptionDto>> cachedStaticDropdowns;
+    private volatile long staticCacheExpiresAtMs = 0L;
 
     @Transactional(readOnly = true)
     public Map<String, List<DropdownOptionDto>> getAllDropdowns() {
         long now = System.currentTimeMillis();
-        Map<String, List<DropdownOptionDto>> cached = this.cachedAllDropdowns;
-        if (cached != null && now < cacheExpiresAtMs) {
-            return cached;
-        }
+        Map<String, List<DropdownOptionDto>> staticMap = this.cachedStaticDropdowns;
+        if (staticMap == null || now >= staticCacheExpiresAtMs) {
+            List<DropdownOption> allOptions = dropdownRepository.findAll();
+            Map<String, List<DropdownOptionDto>> built = new HashMap<>();
 
-        List<DropdownOption> allOptions = dropdownRepository.findAll();
-        Map<String, List<DropdownOptionDto>> result = new HashMap<>();
+            for (DropdownOption opt : allOptions) {
+                if (Boolean.TRUE.equals(opt.getActive())) {
+                    DropdownOptionDto dto = DropdownOptionDto.builder()
+                            .id(opt.getId())
+                            .label(opt.getOptionLabel())
+                            .value(opt.getOptionValue())
+                            .group(opt.getCategoryGroup())
+                            .parentValue(opt.getParentValue())
+                            .build();
 
-        for (DropdownOption opt : allOptions) {
-            if (Boolean.TRUE.equals(opt.getActive())) {
-                DropdownOptionDto dto = DropdownOptionDto.builder()
-                        .id(opt.getId())
-                        .label(opt.getOptionLabel())
-                        .value(opt.getOptionValue())
-                        .group(opt.getCategoryGroup())
-                        .parentValue(opt.getParentValue())
-                        .build();
-
-                result.computeIfAbsent(opt.getCategoryGroup(), k -> new ArrayList<>()).add(dto);
+                    built.computeIfAbsent(opt.getCategoryGroup(), k -> new ArrayList<>()).add(dto);
+                }
             }
+            this.cachedStaticDropdowns = built;
+            this.staticCacheExpiresAtMs = now + 300_000L; // 5-minute TTL for static options only
+            staticMap = built;
         }
 
+        // Always read live admin master tables so new/updated Zones, Wards, Electoral Wards & Beats appear immediately
+        Map<String, List<DropdownOptionDto>> result = new HashMap<>(staticMap);
         result.put("ZONE", liveZoneOptions());
         result.put("WARD", liveWardOptions(null, null));
         result.put("ELECTORAL_WARD", liveElectoralWardOptions(null, null));
         result.put("BEAT", liveBeatOptions(null, null));
-
-        this.cachedAllDropdowns = result;
-        this.cacheExpiresAtMs = now + 300_000L; // 5-minute TTL
         return result;
     }
 }

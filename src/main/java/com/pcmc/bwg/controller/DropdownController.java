@@ -2,6 +2,7 @@ package com.pcmc.bwg.controller;
 
 import com.pcmc.bwg.dto.DropdownOptionDto;
 import com.pcmc.bwg.service.DropdownService;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,7 +23,9 @@ public class DropdownController {
     @GetMapping("/all")
     public ResponseEntity<Map<String, List<DropdownOptionDto>>> getAllDropdowns() {
         Map<String, List<DropdownOptionDto>> dropdowns = dropdownService.getAllDropdowns();
-        return ResponseEntity.ok(dropdowns);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(dropdowns);
     }
 
     @GetMapping("/options")
@@ -31,7 +34,9 @@ public class DropdownController {
             @RequestParam(value = "parentValue", required = false) String parentValue,
             @RequestParam(value = "parentId", required = false) Long parentId) {
         List<DropdownOptionDto> options = dropdownService.getDropdownOptions(group, parentValue, parentId);
-        return ResponseEntity.ok(options);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(options);
     }
 
     @GetMapping("/wards")
@@ -39,20 +44,26 @@ public class DropdownController {
             @RequestParam(value = "zone", required = false) String zone,
             @RequestParam(value = "zoneId", required = false) Long zoneId) {
         List<DropdownOptionDto> wards = dropdownService.getDropdownOptions("WARD", zone, zoneId);
-        return ResponseEntity.ok(wards);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(wards);
     }
 
     @GetMapping("/electoral-wards")
     public ResponseEntity<List<DropdownOptionDto>> getElectoralWardsByWard(
             @RequestParam(value = "ward", required = false) String ward,
             @RequestParam(value = "wardId", required = false) Long wardId) {
-        return ResponseEntity.ok(dropdownService.getDropdownOptions("ELECTORAL_WARD", ward, wardId));
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(dropdownService.getDropdownOptions("ELECTORAL_WARD", ward, wardId));
     }
 
     @GetMapping("/beats")
     public ResponseEntity<List<DropdownOptionDto>> getBeatsByElectoralWard(
             @RequestParam(value = "electoralWard", required = false) String electoralWard,
             @RequestParam(value = "electoralWardId", required = false) Long electoralWardId) {
-        return ResponseEntity.ok(dropdownService.getDropdownOptions("BEAT", electoralWard, electoralWardId));
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(dropdownService.getDropdownOptions("BEAT", electoralWard, electoralWardId));
     }
 }
