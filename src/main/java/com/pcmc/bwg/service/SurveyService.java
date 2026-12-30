@@ -273,34 +273,63 @@ public class SurveyService {
                     .build();
         }
 
-        List<SurveyWasteVisit> visits = new ArrayList<>();
+        if (survey.getWasteVisits() == null) {
+            survey.setWasteVisits(new ArrayList<>());
+        }
+        Map<Integer, SurveyWasteVisit> existingByDay = new HashMap<>();
+        for (SurveyWasteVisit existingVisit : survey.getWasteVisits()) {
+            if (existingVisit.getDayNumber() != null) {
+                existingByDay.put(existingVisit.getDayNumber(), existingVisit);
+            }
+        }
+
+        Set<Integer> incomingDays = new HashSet<>();
         if (req.getWasteVisits() != null && !req.getWasteVisits().isEmpty()) {
             for (WasteVisitDto vDto : req.getWasteVisits()) {
+                if (vDto.getDayNumber() == null) continue;
+                incomingDays.add(vDto.getDayNumber());
                 BigDecimal wet = vDto.getWetWasteKg() != null ? vDto.getWetWasteKg() : BigDecimal.ZERO;
                 BigDecimal dry = vDto.getDryWasteKg() != null ? vDto.getDryWasteKg() : BigDecimal.ZERO;
                 BigDecimal garden = vDto.getGardenWasteKg() != null ? vDto.getGardenWasteKg() : BigDecimal.ZERO;
                 BigDecimal total = wet.add(dry).add(garden);
+                Boolean completed = vDto.getIsCompleted() != null
+                        ? vDto.getIsCompleted()
+                        : (total.compareTo(BigDecimal.ZERO) > 0 && vDto.getWetWastePhotoUrl() != null);
 
-                SurveyWasteVisit visit = SurveyWasteVisit.builder()
-                        .survey(survey)
-                        .dayNumber(vDto.getDayNumber())
-                        .visitDate(vDto.getVisitDate())
-                        .wetWasteKg(wet)
-                        .dryWasteKg(dry)
-                        .gardenWasteKg(garden)
-                        .totalWasteKg(total)
-                        .wetWastePhotoUrl(vDto.getWetWastePhotoUrl())
-                        .dryWastePhotoUrl(vDto.getDryWastePhotoUrl())
-                        .gardenWastePhotoUrl(vDto.getGardenWastePhotoUrl())
-                        .weighingScalePhotoUrl(vDto.getWeighingScalePhotoUrl())
-                        .handoverAreaPhotoUrl(vDto.getHandoverAreaPhotoUrl())
-                        .isCompleted(vDto.getIsCompleted() != null ? vDto.getIsCompleted() : (total.compareTo(BigDecimal.ZERO) > 0 && vDto.getWetWastePhotoUrl() != null))
-                        .build();
-
-                visits.add(visit);
+                SurveyWasteVisit visit = existingByDay.get(vDto.getDayNumber());
+                if (visit != null) {
+                    visit.setVisitDate(vDto.getVisitDate());
+                    visit.setWetWasteKg(wet);
+                    visit.setDryWasteKg(dry);
+                    visit.setGardenWasteKg(garden);
+                    visit.setTotalWasteKg(total);
+                    if (vDto.getWetWastePhotoUrl() != null) visit.setWetWastePhotoUrl(vDto.getWetWastePhotoUrl());
+                    if (vDto.getDryWastePhotoUrl() != null) visit.setDryWastePhotoUrl(vDto.getDryWastePhotoUrl());
+                    if (vDto.getGardenWastePhotoUrl() != null) visit.setGardenWastePhotoUrl(vDto.getGardenWastePhotoUrl());
+                    if (vDto.getWeighingScalePhotoUrl() != null) visit.setWeighingScalePhotoUrl(vDto.getWeighingScalePhotoUrl());
+                    if (vDto.getHandoverAreaPhotoUrl() != null) visit.setHandoverAreaPhotoUrl(vDto.getHandoverAreaPhotoUrl());
+                    visit.setIsCompleted(completed);
+                } else {
+                    visit = SurveyWasteVisit.builder()
+                            .survey(survey)
+                            .dayNumber(vDto.getDayNumber())
+                            .visitDate(vDto.getVisitDate())
+                            .wetWasteKg(wet)
+                            .dryWasteKg(dry)
+                            .gardenWasteKg(garden)
+                            .totalWasteKg(total)
+                            .wetWastePhotoUrl(vDto.getWetWastePhotoUrl())
+                            .dryWastePhotoUrl(vDto.getDryWastePhotoUrl())
+                            .gardenWastePhotoUrl(vDto.getGardenWastePhotoUrl())
+                            .weighingScalePhotoUrl(vDto.getWeighingScalePhotoUrl())
+                            .handoverAreaPhotoUrl(vDto.getHandoverAreaPhotoUrl())
+                            .isCompleted(completed)
+                            .build();
+                    survey.getWasteVisits().add(visit);
+                }
             }
         }
-        survey.setWasteVisits(visits);
+        survey.getWasteVisits().removeIf(v -> v.getDayNumber() != null && !incomingDays.contains(v.getDayNumber()));
         survey.recalculateAverages();
         resolveLocationHierarchyIds(survey);
 
