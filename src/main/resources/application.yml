@@ -66,7 +66,7 @@ spring:
 app:
   jwt:
     secret: ${JWT_SECRET:CHANGE_ME_32_BYTE_MINIMUM_SECRET_KEY_FOR_PCMC_BWG_JWT_SIGNING}
-    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:43200}
     issuer: pcmc-bwg-backend
 
   otp:

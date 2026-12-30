@@ -53,6 +53,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/app/**", "/api/v1/app/**").permitAll()
                         .requestMatchers("/api/v1/dropdowns/**", "/api/dropdowns/**").permitAll()
                         .requestMatchers(filesPattern).permitAll()
+                        .requestMatchers("/api/v1/media/file/**", "/api/media/file/**").permitAll()
                         .requestMatchers("/api/onboarding/**").authenticated()
                         .requestMatchers("/api/v1/surveys/**", "/api/surveys/**").authenticated()
                         .requestMatchers("/api/v1/media/**", "/api/media/**").authenticated()
