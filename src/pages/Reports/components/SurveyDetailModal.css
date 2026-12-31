@@ -81,6 +81,16 @@
   text-decoration: none;
   border: 1px solid transparent;
   transition: border-color 0.15s ease, color 0.15s ease;
+  /* This is a navigation chip, not text - a quick click (or a click that
+     drags a pixel or two) shouldn't leave it highlighted the way selected
+     text would. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.detail-quicknav__link:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
 }
 
 .detail-quicknav__link:hover {
