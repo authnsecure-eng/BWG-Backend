@@ -1,5 +1,7 @@
 .detail-field__value {
-  font-size: 0.92rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
   color: var(--color-text-heading);
   word-break: break-word;
 }
@@ -147,32 +149,46 @@
   --group-accent: var(--color-saffron);
 }
 
-.detail-group .detail-section {
-  border-left: 3px solid var(--group-accent, var(--color-border));
-}
-
+/* The Group heading's colored dot already identifies which category a
+   section belongs to - repeating that color as a left border on every
+   section card inside it was a second, redundant signal, and a left
+   border of a different width than the other three sides never quite
+   meets the card's own rounded corner cleanly. A plain, quiet card reads
+   calmer and avoids that corner mismatch entirely. */
 .detail-section {
   background: var(--color-page-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: 1.1rem 1.25rem;
+  padding: 1.15rem 1.3rem;
 }
 
 .detail-section__title {
-  margin: 0 0 1rem;
+  margin: 0 0 1.1rem;
   font-size: 0.92rem;
   font-weight: 800;
   color: var(--color-text-heading);
 }
 
-/* Read-only detail fields reuse FormInput's .form-field markup, but the
-   green label works against a live editable form, not a dense read-only
-   view — quiet it down so the value (the actual content) carries the
-   weight instead of the label. */
+/* The read-only Field component below reuses FormInput's .form-field /
+   .form-field__label class names, but this page never loads
+   FormInput.css (there are no live inputs here) - so the stacked
+   label/value layout needs its own rule rather than assuming it is
+   inherited from a stylesheet that may not be on the page at all. */
+.detail-section .form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
 .detail-section .form-field__label {
   color: var(--color-text-muted);
   font-weight: 600;
   font-size: 0.78rem;
+}
+
+.detail-section .form-grid {
+  row-gap: 1.3rem;
+  column-gap: 2rem;
 }
 
 /* A single photo dropped as its own row inside the section its field
