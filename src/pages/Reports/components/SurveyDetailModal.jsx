@@ -79,8 +79,13 @@ function PhotoField({ label, path, onOpen }) {
   // (e.g. "file:///data/user/0/com.bwgmobile/cache/...") instead of
   // actually uploading the photo, when its own upload step fails. Such a
   // path can never be fetched from here, but it's a different situation
-  // from no photo being taken at all, so call it out distinctly.
-  const isDeviceOnlyPath = Boolean(path) && !path.startsWith('/');
+  // from no photo being taken at all, so call it out distinctly. A real
+  // path is either backend-relative ("/files/photos/...") or, from the
+  // newer mobile app, already a full http(s) URL - anything else (file://,
+  // content://, etc.) is stuck on the officer's device.
+  const isFetchable = (value) =>
+    value.startsWith('/') || value.startsWith('http://') || value.startsWith('https://');
+  const isDeviceOnlyPath = Boolean(path) && !isFetchable(path);
   const url = path && !isDeviceOnlyPath ? resolveApiUrl(path) : null;
   const canOpen = Boolean(url) && !imgFailed;
 

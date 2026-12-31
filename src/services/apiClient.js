@@ -2,9 +2,13 @@ export const AUTH_STORAGE_KEY = 'bwg_auth_session';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
-/** Prefixes a backend-relative path (e.g. photoPath) with the API base URL. */
+/** Prefixes a backend-relative path (e.g. photoPath) with the API base URL.
+ * The mobile app's newer uploads already store a full http(s) URL rather
+ * than a backend-relative path, so leave those as-is instead of prefixing
+ * them again. */
 export function resolveApiUrl(path) {
   if (!path) return null;
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
   return `${BASE_URL}${path}`;
 }
 
