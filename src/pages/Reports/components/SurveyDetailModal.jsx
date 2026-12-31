@@ -75,7 +75,13 @@ function Group({ id, title, tone = 'navy', children }) {
 
 function PhotoField({ label, path, onOpen }) {
   const [imgFailed, setImgFailed] = useState(false);
-  const url = path ? resolveApiUrl(path) : null;
+  // The mobile app occasionally stores the officer's on-device cache path
+  // (e.g. "file:///data/user/0/com.bwgmobile/cache/...") instead of
+  // actually uploading the photo, when its own upload step fails. Such a
+  // path can never be fetched from here, but it's a different situation
+  // from no photo being taken at all, so call it out distinctly.
+  const isDeviceOnlyPath = Boolean(path) && !path.startsWith('/');
+  const url = path && !isDeviceOnlyPath ? resolveApiUrl(path) : null;
   const canOpen = Boolean(url) && !imgFailed;
 
   const preview = canOpen ? (
@@ -89,7 +95,9 @@ function PhotoField({ label, path, onOpen }) {
       <div className="detail-photo-tile detail-photo-tile--empty">
         <span className="detail-photo-tile__preview">{preview}</span>
         <span className="detail-photo-tile__label">{label}</span>
-        <span className="detail-photo-tile__status">Not available</span>
+        <span className="detail-photo-tile__status">
+          {isDeviceOnlyPath ? 'Taken, but not uploaded from device' : 'Not available'}
+        </span>
       </div>
     );
   }
