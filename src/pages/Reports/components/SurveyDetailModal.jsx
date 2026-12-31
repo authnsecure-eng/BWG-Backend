@@ -106,6 +106,21 @@ function PhotoField({ label, path, onOpen }) {
   );
 }
 
+/** Places a photo as its own row right inside the section its field
+ * belongs to (e.g. the Water Meter Photo next to the water-meter count in
+ * Infrastructure), instead of bundling every photo into one gallery far
+ * from the data it documents. `geo`/`time` render as a caption for the
+ * handful of photos the mobile app also tags with capture location/time. */
+function PhotoAttachment({ label, path, onOpen, geo, time }) {
+  const meta = [geo ? formatValue(geo) : null, time ? formatDateTime(time) : null].filter(Boolean);
+  return (
+    <div className="detail-photo-attachment form-grid__full">
+      <PhotoField label={label} path={path} onOpen={onOpen} />
+      {meta.length > 0 && <span className="detail-photo-attachment__meta">{meta.join(' · ')}</span>}
+    </div>
+  );
+}
+
 function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
   const [survey, setSurvey] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -282,6 +297,7 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               <Field label="Water Consumption (LPD)" value={formatValue(survey.waterConsumptionLpd)} />
               <Field label="No. of Water Meters" value={formatValue(survey.noOfWaterMeters)} />
               <Field label="Municipal Water Connection" value={formatBoolean(survey.municipalWaterConnection)} />
+              <PhotoAttachment label="Water Meter Photo" path={survey.waterMeterPhotoPath} onOpen={setOpenPhoto} />
             </Section>
 
             <Section title="Waste Generation">
@@ -293,12 +309,14 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               <Field label="Biomedical Waste (kg/day)" value={formatValue(survey.biomedicalWasteKgDay)} />
               <Field label="E-Waste (kg/month)" value={formatValue(survey.eWasteKgMonth)} />
               <Field label="Construction Waste (kg/day)" value={formatValue(survey.constructionWasteKgDay)} />
+              <PhotoAttachment label="Waste Handling Photo" path={survey.wasteHandlingPhotoPath} onOpen={setOpenPhoto} />
             </Section>
 
             <Section title="Waste Segregation">
               <Field label="Bin Infrastructure" value={formatValue(survey.binInfrastructure)} />
               <Field label="Waste Segregated at Source" value={formatValue(survey.wasteSegregatedAtSource)} />
               <Field label="Dry Waste Channelized To" value={formatValue(survey.dryWasteChannelizedTo)} />
+              <PhotoAttachment label="Waste Storage Photo" path={survey.wasteStoragePhotoPath} onOpen={setOpenPhoto} />
             </Section>
 
             <Section title="Wet Waste Processing">
@@ -307,6 +325,7 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               <Field label="Processing Capacity (kg/day)" value={formatValue(survey.processingCapacityKgDay)} />
               <Field label="Processing Actual (kg/day)" value={formatValue(survey.processingActualKgDay)} />
               <Field label="Product End Usage" value={formatValue(survey.productEndUsage)} />
+              <PhotoAttachment label="Processing Facility Photo" path={survey.processingFacilityPhotoPath} onOpen={setOpenPhoto} />
             </Section>
             </Group>
 
@@ -315,6 +334,7 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               <Field label="EBWGR Required" value={formatBoolean(survey.ebwgrRequired)} />
               <Field label="Certificate No" value={formatValue(survey.ebwgrCertificateNo)} />
               <Field label="Valid Until" value={formatDate(survey.ebwgrValidUntil)} />
+              <PhotoAttachment label="EBWGR Certificate" path={survey.ebwgrCertificatePhotoPath} onOpen={setOpenPhoto} />
             </Section>
 
             <Section title="Declaration">
@@ -323,6 +343,13 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               <Field label="Organization" value={formatValue(survey.declarantOrganization)} />
               <Field label="Date" value={formatDate(survey.declarationDate)} />
               <Field label="Place" value={formatValue(survey.declarationPlace)} />
+              <PhotoAttachment
+                label="Declaration Form"
+                path={survey.declarationFormPath}
+                onOpen={setOpenPhoto}
+                geo={survey.declarationFileGeo}
+                time={survey.declarationFileTime}
+              />
             </Section>
 
             <Section title="Final Acceptance">
@@ -337,22 +364,19 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               <Field label="Latitude" value={formatValue(survey.latitude)} />
               <Field label="Longitude" value={formatValue(survey.longitude)} />
               <FullWidthField label="Location Address" value={formatValue(survey.locationAddress)} />
+              <PhotoAttachment
+                label="Premises Photo"
+                path={survey.premisesPhotoPath}
+                onOpen={setOpenPhoto}
+                geo={survey.premisesPhotoGeo}
+                time={survey.premisesPhotoTime}
+              />
             </Section>
 
             <Section title="Field Survey">
               <Field label="Site Condition" value={formatValue(survey.siteCondition)} />
               <FullWidthField label="Survey Remarks" value={formatValue(survey.surveyRemarks)} />
-            </Section>
-
-            <Section title="Uploaded Photos / Documents" bodyClassName="detail-photo-grid">
-              <PhotoField label="Premises Photo" path={survey.premisesPhotoPath} onOpen={setOpenPhoto} />
-              <PhotoField label="Water Meter Photo" path={survey.waterMeterPhotoPath} onOpen={setOpenPhoto} />
-              <PhotoField label="Waste Storage Photo" path={survey.wasteStoragePhotoPath} onOpen={setOpenPhoto} />
-              <PhotoField label="EBWGR Certificate" path={survey.ebwgrCertificatePhotoPath} onOpen={setOpenPhoto} />
-              <PhotoField label="Processing Facility Photo" path={survey.processingFacilityPhotoPath} onOpen={setOpenPhoto} />
-              <PhotoField label="Declaration Form" path={survey.declarationFormPath} onOpen={setOpenPhoto} />
-              <PhotoField label="Site Overall Photo" path={survey.siteOverallPhotoPath} onOpen={setOpenPhoto} />
-              <PhotoField label="Waste Handling Photo" path={survey.wasteHandlingPhotoPath} onOpen={setOpenPhoto} />
+              <PhotoAttachment label="Site Overall Photo" path={survey.siteOverallPhotoPath} onOpen={setOpenPhoto} />
             </Section>
             </Group>
 
@@ -369,6 +393,13 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
                   <Field label="CHS Registration No" value={formatValue(survey.chsRegNo)} />
                   <Field label="PTIN" value={formatValue(survey.ptin)} />
                   <Field label="GSTIN" value={formatValue(survey.gstin)} />
+                  <PhotoAttachment
+                    label="Signage Photo"
+                    path={survey.signagePhotoPath}
+                    onOpen={setOpenPhoto}
+                    geo={survey.signagePhotoGeo}
+                    time={survey.signagePhotoTime}
+                  />
                 </Section>
 
                 <Section title="Building Details (Mobile)">
@@ -376,12 +407,20 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
                   <Field label="Total Units" value={formatValue(survey.mobileTotalUnits)} />
                   <Field label="Building Permission Ref No" value={formatValue(survey.buildingPermissionRefNo)} />
                   <FullWidthField label="Building Remarks" value={formatValue(survey.buildingRemarks)} />
+                  <PhotoAttachment
+                    label="Building Permission Doc"
+                    path={survey.buildingPermissionDocPath}
+                    onOpen={setOpenPhoto}
+                    geo={survey.buildingPermissionGeo}
+                    time={survey.buildingPermissionTime}
+                  />
                 </Section>
 
                 <Section title="Water Connection (Mobile)">
                   <Field label="Water Consumer No" value={formatValue(survey.waterConsumerNo)} />
                   <Field label="Billing Period" value={formatValue(survey.waterBillingPeriod)} />
                   <Field label="Units Consumed" value={formatValue(survey.waterUnitsConsumed)} />
+                  <PhotoAttachment label="Water Bill" path={survey.waterBillDocPath} onOpen={setOpenPhoto} />
                 </Section>
 
                 <Section title="Waste Disposal Arrangement">
@@ -391,6 +430,7 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
                   <Field label="Processing Destination" value={formatValue(survey.processingDestination)} />
                   <Field label="Waste Given to Other Agency" value={formatValue(survey.wasteGivenToOtherAgency)} />
                   <FullWidthField label="Private Vendor Details" value={formatValue(survey.privateVendorDetails)} />
+                  <PhotoAttachment label="Agency Document" path={survey.agencyDocumentPhotoPath} onOpen={setOpenPhoto} />
                 </Section>
 
                 {survey.hasBiogasPlant && (
@@ -401,6 +441,7 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
                     <Field label="By-product Usage" value={formatValue(survey.biogasByProductUsage)} />
                     <Field label="Operational Status" value={formatValue(survey.biogasOperationalStatus)} />
                     <FullWidthField label="Remarks" value={formatValue(survey.biogasRemarks)} />
+                    <PhotoAttachment label="Biogas Photo" path={survey.biogasPhotoPath} onOpen={setOpenPhoto} />
                   </Section>
                 )}
                 </Group>
@@ -410,6 +451,7 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
                   <Field label="Latitude" value={formatValue(survey.geofenceLatitude)} />
                   <Field label="Longitude" value={formatValue(survey.geofenceLongitude)} />
                   <Field label="Radius (m)" value={formatValue(survey.geofenceRadiusMeters)} />
+                  <PhotoAttachment label="Geofence Photo" path={survey.geofencePhotoPath} onOpen={setOpenPhoto} />
                 </Section>
 
                 <Section title="Surveyor Verification">
@@ -417,33 +459,13 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
                   <Field label="GPS" value={formatValue(survey.surveyorGps)} />
                   <Field label="Timestamp" value={formatDateTime(survey.surveyorTimestamp)} />
                   <Field label="Verified" value={formatBoolean(survey.surveyorVerified)} />
+                  <PhotoAttachment label="Surveyor Selfie" path={survey.surveyorSelfiePath} onOpen={setOpenPhoto} />
                 </Section>
 
                 <Section title="CPCB Filing">
                   <Field label="Completed" value={formatBoolean(survey.cpcbCompleted)} />
                   <Field label="Acknowledgement No" value={formatValue(survey.cpcbAckNumber)} />
                   <Field label="Submission Date" value={formatDate(survey.cpcbSubmissionDate)} />
-                </Section>
-
-                <Section title="Mobile Photos & Documents" bodyClassName="detail-photo-grid">
-                  <PhotoField label="Signage Photo" path={survey.signagePhotoPath} onOpen={setOpenPhoto} />
-                  <PhotoField label="Building Permission Doc" path={survey.buildingPermissionDocPath} onOpen={setOpenPhoto} />
-                  <PhotoField label="Water Bill" path={survey.waterBillDocPath} onOpen={setOpenPhoto} />
-                  <PhotoField label="Agency Document" path={survey.agencyDocumentPhotoPath} onOpen={setOpenPhoto} />
-                  <PhotoField label="Biogas Photo" path={survey.biogasPhotoPath} onOpen={setOpenPhoto} />
-                  <PhotoField label="Geofence Photo" path={survey.geofencePhotoPath} onOpen={setOpenPhoto} />
-                  <PhotoField label="Surveyor Selfie" path={survey.surveyorSelfiePath} onOpen={setOpenPhoto} />
-                </Section>
-
-                <Section title="Photo Capture Proof (GPS + Time)">
-                  <Field label="Premises Photo Location" value={formatValue(survey.premisesPhotoGeo)} />
-                  <Field label="Premises Photo Time" value={formatDateTime(survey.premisesPhotoTime)} />
-                  <Field label="Signage Photo Location" value={formatValue(survey.signagePhotoGeo)} />
-                  <Field label="Signage Photo Time" value={formatDateTime(survey.signagePhotoTime)} />
-                  <Field label="Building Permission Location" value={formatValue(survey.buildingPermissionGeo)} />
-                  <Field label="Building Permission Time" value={formatDateTime(survey.buildingPermissionTime)} />
-                  <Field label="Declaration File Location" value={formatValue(survey.declarationFileGeo)} />
-                  <Field label="Declaration File Time" value={formatDateTime(survey.declarationFileTime)} />
                 </Section>
 
                 {survey.wasteVisits && survey.wasteVisits.length > 0 && (

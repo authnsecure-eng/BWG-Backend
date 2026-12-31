@@ -175,10 +175,23 @@
   font-size: 0.78rem;
 }
 
-.detail-photo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-  gap: 0.9rem;
+/* A single photo dropped as its own row inside the section its field
+   belongs to (see PhotoAttachment in the JSX) - not a gallery grid, since
+   there's usually just one photo per section. */
+.detail-photo-attachment {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.detail-photo-attachment .detail-photo-tile {
+  width: 4.5rem;
+  flex-shrink: 0;
+}
+
+.detail-photo-attachment__meta {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
 }
 
 .detail-photo-tile {
@@ -349,12 +362,6 @@
 .detail-visit-card__date {
   font-size: 0.7rem;
   color: var(--color-text-muted);
-}
-
-.detail-visit-card__stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem 0.6rem;
 }
 
 .detail-visit-stat__label {
