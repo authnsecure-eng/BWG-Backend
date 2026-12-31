@@ -456,20 +456,29 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
                             {visit.visitDate ? formatDate(visit.visitDate) : 'No date'}
                           </span>
                         </div>
-                        <div className="detail-visit-card__stats">
-                          <div>
-                            <span className="detail-visit-stat__label">Wet</span>
-                            <span className="detail-visit-stat__value">{formatValue(visit.wetWasteKg)} kg</span>
+                        <div className="detail-visit-card__items">
+                          <div className="detail-visit-item">
+                            <PhotoField label="Wet waste photo" path={visit.wetWastePhotoPath} onOpen={setOpenPhoto} />
+                            <div className="detail-visit-item__text">
+                              <span className="detail-visit-stat__label">Wet</span>
+                              <span className="detail-visit-stat__value">{formatValue(visit.wetWasteKg)} kg</span>
+                            </div>
                           </div>
-                          <div>
-                            <span className="detail-visit-stat__label">Dry</span>
-                            <span className="detail-visit-stat__value">{formatValue(visit.dryWasteKg)} kg</span>
+                          <div className="detail-visit-item">
+                            <PhotoField label="Dry waste photo" path={visit.dryWastePhotoPath} onOpen={setOpenPhoto} />
+                            <div className="detail-visit-item__text">
+                              <span className="detail-visit-stat__label">Dry</span>
+                              <span className="detail-visit-stat__value">{formatValue(visit.dryWasteKg)} kg</span>
+                            </div>
                           </div>
-                          <div>
-                            <span className="detail-visit-stat__label">Garden</span>
-                            <span className="detail-visit-stat__value">{formatValue(visit.gardenWasteKg)} kg</span>
+                          <div className="detail-visit-item">
+                            <PhotoField label="Garden waste photo" path={visit.gardenWastePhotoPath} onOpen={setOpenPhoto} />
+                            <div className="detail-visit-item__text">
+                              <span className="detail-visit-stat__label">Garden</span>
+                              <span className="detail-visit-stat__value">{formatValue(visit.gardenWasteKg)} kg</span>
+                            </div>
                           </div>
-                          <div>
+                          <div className="detail-visit-item detail-visit-item--total">
                             <span className="detail-visit-stat__label">Total</span>
                             <span className="detail-visit-stat__value">{formatValue(visit.totalWasteKg)} kg</span>
                           </div>
@@ -481,12 +490,9 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
                         >
                           {visit.isCompleted ? 'Completed' : 'Pending'}
                         </span>
-                        <div className="detail-visit-card__photos">
-                          <PhotoField label="Wet" path={visit.wetWastePhotoPath} onOpen={setOpenPhoto} />
-                          <PhotoField label="Dry" path={visit.dryWastePhotoPath} onOpen={setOpenPhoto} />
-                          <PhotoField label="Garden" path={visit.gardenWastePhotoPath} onOpen={setOpenPhoto} />
-                          <PhotoField label="Scale" path={visit.weighingScalePhotoPath} onOpen={setOpenPhoto} />
-                          <PhotoField label="Handover" path={visit.handoverAreaPhotoPath} onOpen={setOpenPhoto} />
+                        <div className="detail-visit-card__proof">
+                          <PhotoField label="Weighing scale" path={visit.weighingScalePhotoPath} onOpen={setOpenPhoto} />
+                          <PhotoField label="Handover area" path={visit.handoverAreaPhotoPath} onOpen={setOpenPhoto} />
                         </div>
                       </div>
                     ))}

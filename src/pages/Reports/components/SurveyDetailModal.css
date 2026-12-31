@@ -279,14 +279,51 @@
   padding: 0.85rem 0.9rem;
 }
 
-.detail-visit-card__photos {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.detail-visit-card__items {
+  display: flex;
+  flex-direction: column;
   gap: 0.5rem;
 }
 
-.detail-visit-card__photos .detail-photo-tile__label {
-  font-size: 0.66rem;
+/* Each waste type's weight sits directly next to the photo the officer
+   took of it, rather than grouped in a separate photos block - mirrors
+   how the mobile form captures the two together, field by field. */
+.detail-visit-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.detail-visit-item .detail-photo-tile {
+  flex-shrink: 0;
+  width: 2.4rem;
+}
+
+.detail-visit-item .detail-photo-tile__label,
+.detail-visit-item .detail-photo-tile__status {
+  display: none;
+}
+
+.detail-visit-item__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-visit-item--total {
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--color-border);
+}
+
+/* Weighing-scale and handover-area photos are proof for the whole day's
+   visit, not tied to one waste type, so they stay as their own labeled
+   row instead of being paired with a weight value. */
+.detail-visit-card__proof {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.detail-visit-card__proof .detail-photo-tile {
+  flex: 1;
 }
 
 .detail-visit-card__day {
