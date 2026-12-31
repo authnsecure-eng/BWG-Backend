@@ -481,6 +481,13 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
                         >
                           {visit.isCompleted ? 'Completed' : 'Pending'}
                         </span>
+                        <div className="detail-visit-card__photos">
+                          <PhotoField label="Wet" path={visit.wetWastePhotoPath} onOpen={setOpenPhoto} />
+                          <PhotoField label="Dry" path={visit.dryWastePhotoPath} onOpen={setOpenPhoto} />
+                          <PhotoField label="Garden" path={visit.gardenWastePhotoPath} onOpen={setOpenPhoto} />
+                          <PhotoField label="Scale" path={visit.weighingScalePhotoPath} onOpen={setOpenPhoto} />
+                          <PhotoField label="Handover" path={visit.handoverAreaPhotoPath} onOpen={setOpenPhoto} />
+                        </div>
                       </div>
                     ))}
                   </Section>

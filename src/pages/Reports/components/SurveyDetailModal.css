@@ -269,7 +269,7 @@
 
 .detail-visit-card {
   flex: 0 0 auto;
-  width: 9.5rem;
+  width: 13rem;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
@@ -277,6 +277,16 @@
   border-radius: var(--radius-md);
   background: var(--color-surface);
   padding: 0.85rem 0.9rem;
+}
+
+.detail-visit-card__photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.detail-visit-card__photos .detail-photo-tile__label {
+  font-size: 0.66rem;
 }
 
 .detail-visit-card__day {
