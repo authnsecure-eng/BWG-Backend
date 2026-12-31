@@ -241,10 +241,7 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
             <a href="#group-compliance" className="detail-quicknav__link">Compliance</a>
             <a href="#group-location" className="detail-quicknav__link">Location & Photos</a>
             {survey.mobileSurveyId && (
-              <>
-                <a href="#group-mobile" className="detail-quicknav__link">Mobile Survey</a>
-                <a href="#group-verification" className="detail-quicknav__link">Field Verification</a>
-              </>
+              <a href="#group-verification" className="detail-quicknav__link">Field Verification</a>
             )}
           </nav>
 
