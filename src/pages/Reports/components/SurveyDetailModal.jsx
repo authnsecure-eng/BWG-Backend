@@ -343,12 +343,17 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
             </Group>
 
             <Group id="group-compliance" title="Compliance & Declarations" tone="green">
-            <Section title="EBWGR">
-              <Field label="EBWGR Required" value={formatBoolean(survey.ebwgrRequired)} />
-              <Field label="Certificate No" value={formatValue(survey.ebwgrCertificateNo)} />
-              <Field label="Valid Until" value={formatDate(survey.ebwgrValidUntil)} />
-              <PhotoAttachment label="EBWGR Certificate" path={survey.ebwgrCertificatePhotoPath} onOpen={setOpenPhoto} />
-            </Section>
+            {(survey.ebwgrRequired != null ||
+              survey.ebwgrCertificateNo ||
+              survey.ebwgrValidUntil ||
+              survey.ebwgrCertificatePhotoPath) && (
+              <Section title="EBWGR">
+                <Field label="EBWGR Required" value={formatBoolean(survey.ebwgrRequired)} />
+                <Field label="Certificate No" value={formatValue(survey.ebwgrCertificateNo)} />
+                <Field label="Valid Until" value={formatDate(survey.ebwgrValidUntil)} />
+                <PhotoAttachment label="EBWGR Certificate" path={survey.ebwgrCertificatePhotoPath} onOpen={setOpenPhoto} />
+              </Section>
+            )}
 
             <Section title="Declaration">
               <Field label="Declarant Name" value={formatValue(survey.declarantName)} />
@@ -365,11 +370,15 @@ function SurveyDetailModal({ surveyId, onClose, onStatusUpdated }) {
               />
             </Section>
 
-            <Section title="Final Acceptance">
-              <Field label="Information Correct" value={formatBoolean(survey.acceptanceInformationCorrect)} />
-              <Field label="SWM Rules Accepted" value={formatBoolean(survey.acceptanceSwmRules)} />
-              <Field label="Inspection Consent" value={formatBoolean(survey.acceptanceInspectionConsent)} />
-            </Section>
+            {(survey.acceptanceInformationCorrect != null ||
+              survey.acceptanceSwmRules != null ||
+              survey.acceptanceInspectionConsent != null) && (
+              <Section title="Final Acceptance">
+                <Field label="Information Correct" value={formatBoolean(survey.acceptanceInformationCorrect)} />
+                <Field label="SWM Rules Accepted" value={formatBoolean(survey.acceptanceSwmRules)} />
+                <Field label="Inspection Consent" value={formatBoolean(survey.acceptanceInspectionConsent)} />
+              </Section>
+            )}
             </Group>
 
             <Group id="group-location" title="Location & Photos" tone="saffron">
